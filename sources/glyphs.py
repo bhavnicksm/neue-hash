@@ -305,13 +305,13 @@ def build_master_glyphs(v, h):
     ))
 
     # ==================== LOWERCASE a-z ====================
-    # a (classic Helvetica double-story 'a' with horizontal top terminal)
-    a_belly = XH * 0.53
+    # a (classic Helvetica double-story 'a' — smooth open teardrop counter)
+    a_belly = XH * 0.55
     put('a', U(
         cubic_stroke(
             [
                 (lxL + v * 0.45, XH * 0.77, 0.14, 1),
-                (cx - 8, XH + OV - h * 0.5, 1, 0),
+                (cx - 6, XH + OV - h * 0.5, 1, 0),
                 (lxR - v * 0.5, XH * 0.65, 0, -1),
             ],
             v * 0.96, h * 0.96, k=K_SWISS, cut0=0,
@@ -319,13 +319,13 @@ def build_master_glyphs(v, h):
         rect(lxR - v, 0, lxR, XH * 0.67),
         cubic_stroke(
             [
-                (lxR - v * 0.5, a_belly - h * 0.35, -1, 0.15),
-                (cx - 12, a_belly + 6, -1, 0),
-                (lxL + v * 0.48, a_belly * 0.50, 0, -1),
-                (cx - 10, -OV + h * 0.48, 1, 0),
-                (lxR - v * 0.5, a_belly * 0.34, 0.4, 0.9),
+                (lxR - v * 0.48, a_belly + 18, -0.96, -0.28),
+                (cx - 10, a_belly - 6, -1, 0),
+                (lxL + v * 0.48, a_belly * 0.48, 0, -1),
+                (cx - 6, -OV + h * 0.48, 1, 0),
+                (lxR - v * 0.48, a_belly * 0.44, 0.55, 0.83),
             ],
-            v * 0.94, h * 0.92, k=K_SWISS,
+            v * 0.92, h * 0.88, k=K_SWISS, rounded=False,
         ),
     ))
 
