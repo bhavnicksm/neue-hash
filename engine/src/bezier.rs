@@ -7,6 +7,11 @@
 use std::ops::{Add, Mul, Sub};
 
 pub const UPM: f64 = 1000.0;
+/// Output grid: glyphs are designed on 1000 units and written on a 4x finer grid,
+/// so integer rounding cannot bend tangents or flatten small corner radii.
+pub const GRID: f64 = 4.0;
+/// Cubics with a shorter chord than this (corner fillets) become one quadratic.
+const FILLET_CHORD_MAX: f64 = 8.0;
 pub const ADV: f64 = 560.0;
 pub const CAP: f64 = 720.0;
 pub const XH: f64 = 528.0;
@@ -16,7 +21,6 @@ pub const LINE_ASC: i16 = 940;
 pub const LINE_DESC: i16 = -260;
 pub const OV: f64 = 14.0;
 pub const K_SWISS: f64 = 0.595;
-pub const K_ROUND: f64 = 0.55228475;
 pub const FILLET_R: f64 = 3.8; // Whisper-soft ~5% micro-fillet (clean edges, zero pill look)
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -218,21 +222,6 @@ impl Contour {
         }
     }
 
-    pub fn rotate_180(&self, cx: f64, cy: f64) -> Self {
-        let f = |p: Pt| pt(2.0 * cx - p.x, 2.0 * cy - p.y);
-        Self {
-            start: f(self.start),
-            segs: self
-                .segs
-                .iter()
-                .map(|&s| match s {
-                    Seg::Line(p) => Seg::Line(f(p)),
-                    Seg::Cubic(a, b, c) => Seg::Cubic(f(a), f(b), f(c)),
-                })
-                .collect(),
-            is_hole: self.is_hole,
-        }
-    }
 }
 
 #[derive(Clone, Debug, Default)]
@@ -297,15 +286,6 @@ impl GlyphShape {
             contours: self.contours.iter().map(|c| c.scale_x(sx, cx)).collect(),
         }
     }
-    pub fn rotate_180(&self, cx: f64, cy: f64) -> Self {
-        Self {
-            contours: self
-                .contours
-                .iter()
-                .map(|c| c.rotate_180(cx, cy))
-                .collect(),
-        }
-    }
 }
 
 /// Build a closed polygon contour with whisper-soft micro-fillets on every corner.
@@ -327,8 +307,8 @@ pub fn fillet_poly(pts: &[Pt], r: f64, is_hole: bool) -> GlyphShape {
         let d = r.min(l_in * 0.35).min(l_out * 0.35).max(0.5);
         let p_in = curr + v_in.unit() * d;
         let p_out = curr + v_out.unit() * d;
-        let c1 = p_in.lerp(curr, K_ROUND);
-        let c2 = p_out.lerp(curr, K_ROUND);
+        let c1 = p_in.lerp(curr, 2.0 / 3.0);
+        let c2 = p_out.lerp(curr, 2.0 / 3.0);
         if i == 0 {
             first_in = p_in;
         } else {
@@ -432,6 +412,20 @@ fn cubic_between(a: Pt, ta: Pt, b: Pt, tb: Pt, k: f64) -> Seg {
     Seg::Cubic(a + ta * d, b - tb * d, b)
 }
 
+/// Flat stroke terminal from `a` to `b` with a filleted corner at each end.
+/// `out` is the stroke direction leaving the terminal.
+fn cap(segs: &mut Vec<Seg>, a: Pt, b: Pt, out: Pt) {
+    let across = (b - a).unit();
+    let d = FILLET_R.min((b - a).len() * 0.2);
+    let ca = a + out * d;
+    let cb = b + out * d;
+    let a1 = ca + across * d;
+    let b0 = cb - across * d;
+    segs.push(Seg::Cubic(a.lerp(ca, 2.0 / 3.0), a1.lerp(ca, 2.0 / 3.0), a1));
+    segs.push(Seg::Line(b0));
+    segs.push(Seg::Cubic(b0.lerp(cb, 2.0 / 3.0), b.lerp(cb, 2.0 / 3.0), b));
+}
+
 #[derive(Clone, Copy)]
 pub struct StrokeNode {
     pub x: f64,
@@ -503,13 +497,7 @@ pub fn cubic_stroke(
     }
 
     if micro_cap {
-        let ce = (hws[m - 1] * 0.12).min(FILLET_R);
-        let u1 = tans[m - 1];
-        segs.push(Seg::Cubic(
-            left[m - 1] + u1 * ce,
-            right[m - 1] + u1 * ce,
-            right[m - 1],
-        ));
+        cap(&mut segs, left[m - 1], right[m - 1], tans[m - 1]);
     } else {
         segs.push(Seg::Line(right[m - 1]));
     }
@@ -525,13 +513,7 @@ pub fn cubic_stroke(
     }
 
     if micro_cap {
-        let cs = (hws[0] * 0.12).min(FILLET_R);
-        let u0 = tans[0];
-        segs.push(Seg::Cubic(
-            right[0] - u0 * cs,
-            left[0] - u0 * cs,
-            left[0],
-        ));
+        cap(&mut segs, right[0], left[0], tans[0] * -1.0);
     } else {
         segs.push(Seg::Line(left[0]));
     }
@@ -581,56 +563,55 @@ pub fn pixel_cell(cx: f64, cy: f64, size: f64, elsh: f64) -> GlyphShape {
     })
 }
 
-/// Convert a cubic Bezier contour to mathematically C1-smooth TrueType quadratic splines
-/// `(x, y, on_curve)` using 2-way de Casteljau subdivision + cu2qu implied-midpoint off-curve
-/// pairs (exact tangent continuity at every join, error < 0.08 UPM, deterministic point count
-/// across all masters for `gvar`).
+/// Convert a contour to TrueType quadratic points `(x, y, on_curve)` on the output grid.
+/// Fillet-sized cubics become one quadratic whose control is the corner itself; every
+/// other cubic is split in half and each half written as two quadratics sharing an
+/// implied on-curve midpoint. Point count depends only on topology, so masters match.
 pub fn contour_to_tt_points(c: &Contour) -> Vec<(i16, i16, bool)> {
     let c = c.normalized_tt();
     let mut pts: Vec<(i16, i16, bool)> = Vec::new();
     let push = |pts: &mut Vec<(i16, i16, bool)>, p: Pt, on: bool| {
-        pts.push((p.x.round() as i16, p.y.round() as i16, on));
+        pts.push(((p.x * GRID).round() as i16, (p.y * GRID).round() as i16, on));
     };
-    let emit_cubic_half = |pts: &mut Vec<(i16, i16, bool)>, p0: Pt, c1: Pt, c2: Pt, p3: Pt| {
-        // Exact cu2qu degree-reduction for a 2-segment quadratic spline with implied midpoint:
-        //   q0 = p0 + 0.75 * (c1 - p0)
-        //   q1 = p3 + 0.75 * (c2 - p3)
-        // Since the on-curve point between q0 and q1 is implied at (q0 + q1)/2, C1 smoothness
-        // is guaranteed even after i16 rounding!
-        let q0 = p0.lerp(c1, 0.75);
-        let q1 = p3.lerp(c2, 0.75);
-        push(pts, q0, false);
-        push(pts, q1, false);
+    let emit_half = |pts: &mut Vec<(i16, i16, bool)>, p0: Pt, c1: Pt, c2: Pt, p3: Pt| {
+        push(pts, p0.lerp(c1, 0.75), false);
+        push(pts, p3.lerp(c2, 0.75), false);
     };
     let mut cur = c.start;
     push(&mut pts, cur, true);
     let n = c.segs.len();
     for (idx, &s) in c.segs.iter().enumerate() {
         let is_last = idx == n - 1;
-        match s {
-            Seg::Line(p) => {
-                if !is_last {
-                    push(&mut pts, p, true);
-                }
-                cur = p;
-            }
+        let end = match s {
+            Seg::Line(p) => p,
             Seg::Cubic(c1, c2, p3) => {
-                // Split cubic at t = 0.5 via de Casteljau -> two C1-smooth implied-midpoint splines
-                let m01 = cur.lerp(c1, 0.5);
-                let m12 = c1.lerp(c2, 0.5);
-                let m23 = c2.lerp(p3, 0.5);
-                let m012 = m01.lerp(m12, 0.5);
-                let m123 = m12.lerp(m23, 0.5);
-                let mid = m012.lerp(m123, 0.5);
-                emit_cubic_half(&mut pts, cur, m01, m012, mid);
-                push(&mut pts, mid, true);
-                emit_cubic_half(&mut pts, mid, m123, m23, p3);
-                if !is_last {
-                    push(&mut pts, p3, true);
+                if (p3 - cur).len() < FILLET_CHORD_MAX {
+                    let (ta, tb) = (c1 - cur, c2 - p3);
+                    let den = ta.cross(tb);
+                    let ctrl = if den.abs() > 1e-9 {
+                        cur + ta * ((p3 - cur).cross(tb) / den)
+                    } else {
+                        c1.lerp(c2, 0.5)
+                    };
+                    push(&mut pts, ctrl, false);
+                } else {
+                    let m01 = cur.lerp(c1, 0.5);
+                    let m12 = c1.lerp(c2, 0.5);
+                    let m23 = c2.lerp(p3, 0.5);
+                    let m012 = m01.lerp(m12, 0.5);
+                    let m123 = m12.lerp(m23, 0.5);
+                    let mid = m012.lerp(m123, 0.5);
+                    emit_half(&mut pts, cur, m01, m012, mid);
+                    push(&mut pts, mid, true);
+                    emit_half(&mut pts, mid, m123, m23, p3);
                 }
-                cur = p3;
+                p3
             }
+        };
+        if !is_last {
+            push(&mut pts, end, true);
         }
+        cur = end;
     }
     pts
 }

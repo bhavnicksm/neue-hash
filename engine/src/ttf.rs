@@ -4,9 +4,12 @@
 //!   head, hhea, maxp, OS/2, hmtx, cmap (format 4), name, post (format 2),
 //!   loca (32-bit), glyf, fvar, gvar (full multi-stop master deltas), and GSUB (calt + zero).
 
-use crate::bezier::{contour_to_tt_points, GlyphShape, LINE_ASC, LINE_DESC, UPM};
+use crate::bezier::{contour_to_tt_points, GlyphShape, GRID, LINE_ASC, LINE_DESC, UPM};
 use crate::glyphs::GlyphMap;
 use std::collections::BTreeMap;
+
+/// Design-unit metric on the output grid.
+fn g(v: i16) -> i16 { (v as f64 * GRID).round() as i16 }
 
 #[derive(Default)]
 struct Buf(Vec<u8>);
@@ -85,7 +88,7 @@ fn compile_shape(adv: f64, shape: &GlyphShape) -> CompiledGlyph {
     if contours.is_empty() {
         return CompiledGlyph {
             contours,
-            adv: adv.round().max(0.0) as u16,
+            adv: (adv * GRID).round().max(0.0) as u16,
             lsb: 0,
             bbox: [0, 0, 0, 0],
         };
@@ -101,7 +104,7 @@ fn compile_shape(adv: f64, shape: &GlyphShape) -> CompiledGlyph {
     }
     CompiledGlyph {
         contours,
-        adv: adv.round().max(0.0) as u16,
+        adv: (adv * GRID).round().max(0.0) as u16,
         lsb: x0,
         bbox: [x0, y0, x1, y1],
     }
@@ -404,8 +407,8 @@ fn build_post(order: &[String], is_fixed_pitch: bool) -> Vec<u8> {
     let mut b = Buf::default();
     b.u32(0x0002_0000); // format 2.0
     b.fixed(0.0); // italicAngle
-    b.i16(-100); // underlinePosition
-    b.i16(50); // underlineThickness
+    b.i16(g(-100)); // underlinePosition
+    b.i16(g(50)); // underlineThickness
     b.u32(if is_fixed_pitch { 1 } else { 0 });
     b.u32(0); b.u32(0); b.u32(0); b.u32(0);
     b.u16(order.len() as u16);
@@ -651,7 +654,7 @@ pub fn build_variable_ttf(spec: FontSpec) -> Vec<u8> {
     head.u32(0); // checkSumAdjustment (patched at end)
     head.u32(0x5F0F_3CF5); // magicNumber
     head.u16(0x000B); // flags
-    head.u16(UPM as u16);
+    head.u16((UPM * GRID) as u16);
     head.u32(0); head.u32(0); // created
     head.u32(0); head.u32(0); // modified
     head.i16(gx0); head.i16(gy0); head.i16(gx1); head.i16(gy1);
@@ -664,8 +667,8 @@ pub fn build_variable_ttf(spec: FontSpec) -> Vec<u8> {
     // hhea (36 bytes)
     let mut hhea = Buf::default();
     hhea.u32(0x0001_0000);
-    hhea.i16(LINE_ASC);
-    hhea.i16(LINE_DESC);
+    hhea.i16(g(LINE_ASC));
+    hhea.i16(g(LINE_DESC));
     hhea.i16(0); // lineGap
     hhea.u16(max_adv);
     hhea.i16(gx0);
@@ -688,24 +691,24 @@ pub fn build_variable_ttf(spec: FontSpec) -> Vec<u8> {
     // OS/2 v4 (96 bytes)
     let mut os2 = Buf::default();
     os2.u16(4); // version
-    os2.i16(560); // xAvgCharWidth
+    os2.i16(g(560)); // xAvgCharWidth
     os2.u16(400); // usWeightClass
     os2.u16(5); // usWidthClass
     os2.u16(0); // fsType (Installable)
-    os2.i16(650); os2.i16(600); os2.i16(0); os2.i16(75);
-    os2.i16(650); os2.i16(600); os2.i16(0); os2.i16(350);
-    os2.i16(50); os2.i16(300);
+    os2.i16(g(650)); os2.i16(g(600)); os2.i16(0); os2.i16(g(75));
+    os2.i16(g(650)); os2.i16(g(600)); os2.i16(0); os2.i16(g(350));
+    os2.i16(g(50)); os2.i16(g(300));
     os2.i16(0); // sFamilyClass
     os2.bytes(&[2, 11, 5, if spec.is_fixed_pitch { 9 } else { 3 }, 2, 2, 3, 2, 2, 4]); // PANOSE
     os2.u32(1); os2.u32(0); os2.u32(0); os2.u32(0); // ulUnicodeRange
     os2.tag("HASH"); // achVendID
     os2.u16(0x00C0); // fsSelection: REGULAR | USE_TYPO_METRICS
     os2.u16(0x0020); os2.u16(0x007E);
-    os2.i16(LINE_ASC); os2.i16(LINE_DESC); os2.i16(0);
-    os2.u16(LINE_ASC as u16); os2.u16((-LINE_DESC) as u16);
+    os2.i16(g(LINE_ASC)); os2.i16(g(LINE_DESC)); os2.i16(0);
+    os2.u16(g(LINE_ASC) as u16); os2.u16(g(-LINE_DESC) as u16);
     os2.u32(1); os2.u32(0); // ulCodePageRange
-    os2.i16(528); // sxHeight
-    os2.i16(720); // sCapHeight
+    os2.i16(g(528)); // sxHeight
+    os2.i16(g(720)); // sCapHeight
     os2.u16(0); os2.u16(0x0020); os2.u16(3);
 
     let mut tables: BTreeMap<&'static str, Vec<u8>> = BTreeMap::new();
