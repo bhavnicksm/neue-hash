@@ -976,9 +976,22 @@ pub fn build_master_glyphs(v: f64, h: f64) -> GlyphMap {
         put(
             "i",
             GlyphShape::merge([
-                rect(i_s, 0.0, i_s + v, XH),
-                rect(lx_l + 68.0, XH - h, i_s + v, XH),
-                rect(lx_l + 52.0, 0.0, lx_r - 52.0, h),
+                fillet_poly(
+                    &[
+                        pt(lx_l + 52.0, 0.0),
+                        pt(lx_r - 52.0, 0.0),
+                        pt(lx_r - 52.0, h),
+                        pt(i_s + v, h),
+                        pt(i_s + v, XH),
+                        pt(lx_l + 68.0, XH),
+                        pt(lx_l + 68.0, XH - h),
+                        pt(i_s, XH - h),
+                        pt(i_s, h),
+                        pt(lx_l + 52.0, h),
+                    ],
+                    FILLET_R,
+                    false,
+                ),
                 rect(cx - dot_w * 0.5, CAP - dot_w * 0.45, cx + dot_w * 0.5, CAP + dot_w * 0.55),
             ]),
             ADV,

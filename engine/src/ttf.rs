@@ -133,6 +133,7 @@ fn encode_glyf_entry(cg: &CompiledGlyph) -> Vec<u8> {
     let mut ys = Vec::new();
     let (mut px, mut py) = (0i16, 0i16);
 
+    let mut first = true;
     for c in &cg.contours {
         for &(x, y, on) in c {
             let dx = x - px;
@@ -140,6 +141,10 @@ fn encode_glyf_entry(cg: &CompiledGlyph) -> Vec<u8> {
             px = x;
             py = y;
             let mut f = if on { 0x01u8 } else { 0x00u8 };
+            if first {
+                f |= 0x40; // OVERLAP_SIMPLE: contours overlap, fill with non-zero winding
+                first = false;
+            }
             if dx == 0 {
                 f |= 0x10;
             } else if (-255..=255).contains(&dx) {
