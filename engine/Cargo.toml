@@ -1,0 +1,8 @@
+[package]
+name = "neue-hash-engine"
+version = "0.2.0"
+edition = "2021"
+description = "Pure-Rust from-scratch single-contour cubic Bezier parametric variable font engine for Neue Hash"
+
+[dependencies]
+tiny-skia = "0.11"
