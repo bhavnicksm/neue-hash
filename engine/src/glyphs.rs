@@ -93,7 +93,7 @@ pub fn build_master_glyphs(v: f64, h: f64) -> GlyphMap {
         put("A", GlyphShape::merge([outer, hole]), ADV);
     }
 
-    // B — smooth Swiss bowls with relieved waist (zero sharp V-pinch!)
+    // B — smooth Swiss bowls with optically tapered waist (zero dark knot!)
     {
         let b_mid = CAP * 0.53;
         put(
@@ -105,11 +105,11 @@ pub fn build_master_glyphs(v: f64, h: f64) -> GlyphMap {
                         node(x_l + v * 0.5, CAP - h * 0.5, 1.0, 0.0),
                         node(cx + 20.0, CAP - h * 0.5, 1.0, 0.0),
                         node(x_r - 22.0 - v * 0.48, (CAP + b_mid) * 0.5, 0.0, -1.0),
-                        node(cx + 16.0, b_mid, -1.0, 0.0),
-                        node(x_l + v * 0.5, b_mid, -1.0, 0.0),
+                        node_w(cx + 16.0, b_mid, -1.0, 0.0, 0.86),
+                        node_w(x_l + v * 0.5, b_mid, -1.0, 0.0, 0.84),
                     ],
                     v * 0.96,
-                    h * 0.90,
+                    h * 0.92,
                     K_SWISS,
                     None,
                     None,
@@ -117,14 +117,14 @@ pub fn build_master_glyphs(v: f64, h: f64) -> GlyphMap {
                 ),
                 cubic_stroke(
                     &[
-                        node(x_l + v * 0.5, b_mid, 1.0, 0.0),
-                        node(cx + 28.0, b_mid, 1.0, 0.0),
+                        node_w(x_l + v * 0.5, b_mid, 1.0, 0.0, 0.84),
+                        node_w(cx + 28.0, b_mid, 1.0, 0.0, 0.88),
                         node(x_r - v * 0.48, b_mid * 0.5, 0.0, -1.0),
                         node(cx + 28.0, h * 0.5, -1.0, 0.0),
                         node(x_l + v * 0.5, h * 0.5, -1.0, 0.0),
                     ],
                     v * 0.98,
-                    h * 0.92,
+                    h * 0.94,
                     K_SWISS,
                     None,
                     None,
@@ -523,22 +523,22 @@ pub fn build_master_glyphs(v: f64, h: f64) -> GlyphMap {
         );
     }
 
-    // Q — sculpted Swiss Neo-Grotesque curved tail (no raw stick!)
+    // Q — sculpted Swiss Neo-Grotesque curved tail (clean perpendicular cut, zero pointy wedge!)
     put(
         "Q",
         GlyphShape::merge([
             ring(x_l, -OV, x_r, CAP + OV, v, h, K_SWISS),
             cubic_stroke(
                 &[
-                    node(cx + 38.0, CAP * 0.14, 0.88, -0.47),
-                    node(x_r - 36.0, -8.0, 0.78, -0.62),
-                    node(x_r - 4.0, -34.0, 0.92, -0.39),
+                    node_w(cx + 36.0, CAP * 0.14, 0.86, -0.51, 0.88),
+                    node(x_r - 34.0, -6.0, 0.78, -0.62),
+                    node_w(x_r - 6.0, -34.0, 0.88, -0.47, 0.92),
                 ],
                 v * 0.84,
                 h * 0.84,
                 K_SWISS,
                 None,
-                Some(0.0),
+                None,
                 true,
             ),
         ]),
@@ -763,7 +763,7 @@ pub fn build_master_glyphs(v: f64, h: f64) -> GlyphMap {
 
     // ==================== LOWERCASE a-z ====================
 
-    // a — classic Helvetica double-story 'a' with open teardrop counter & relieved joins
+    // a — classic Helvetica double-story 'a' with deeply anchored tapered stem joins
     {
         let a_belly = XH * 0.59;
         put(
@@ -785,14 +785,14 @@ pub fn build_master_glyphs(v: f64, h: f64) -> GlyphMap {
                 rect(lx_r - v * 0.96, 0.0, lx_r, XH * 0.67),
                 cubic_stroke(
                     &[
-                        node(lx_r - v * 0.48, a_belly + 24.0, -0.92, -0.39),
+                        node_w(lx_r - v * 0.50, a_belly + 22.0, -0.94, -0.34, 0.82),
                         node(cx - 12.0, a_belly - 10.0, -1.0, 0.0),
                         node(lx_l + v * 0.46, a_belly * 0.46, 0.0, -1.0),
                         node(cx - 8.0, -OV + h * 0.46, 1.0, 0.0),
-                        node(lx_r - v * 0.48, a_belly * 0.42, 0.55, 0.83),
+                        node_w(lx_r - v * 0.50, a_belly * 0.42, 0.55, 0.83, 0.82),
                     ],
-                    v * 0.88,
-                    h * 0.84,
+                    v * 0.90,
+                    h * 0.86,
                     K_SWISS,
                     None,
                     None,
@@ -865,7 +865,7 @@ pub fn build_master_glyphs(v: f64, h: f64) -> GlyphMap {
                     None,
                     true,
                 ),
-                rect(lx_l + v * 0.48, e_bar - h * 0.43, lx_r, e_bar + h * 0.43),
+                rect(lx_l + v * 0.48, e_bar - h * 0.43, lx_r - v * 0.10, e_bar + h * 0.43),
             ]),
             ADV,
         );
@@ -897,38 +897,45 @@ pub fn build_master_glyphs(v: f64, h: f64) -> GlyphMap {
         );
     }
 
-    // g — rebuilt double-story g: compact upper bowl, seamless S-neck (zero left kink), airy wide elliptical loop
+    // g — deeply anchored continuous double-story g (ZERO gap on neck, ZERO floating accent ear!)
     {
         let g_top_y0 = XH * 0.39;
         let g_bot_y1 = XH * 0.14;
-        let bw_v = v * 0.88;
-        let bw_h = h * 0.84;
-        let ear_y = XH + OV * 0.45 - bw_h * 0.46;
+        let g_ul = lx_l + 44.0;
+        let g_ur = lx_r - 56.0;
+        let gx = (g_ul + g_ur) * 0.5;
+        let bw_v = v * 0.82;
+        let bw_h = h * 0.78;
         put(
             "g",
             GlyphShape::merge([
-                ring(lx_l + 44.0, g_top_y0, lx_r - 56.0, XH + OV, bw_v, bw_h, K_SWISS),
+                // Upper bowl
+                ring(g_ul, g_top_y0, g_ur, XH + OV, bw_v, bw_h, K_SWISS),
+                // Integrated ear anchored DEEP inside the upper bowl's top-right centerline!
                 cubic_stroke(
                     &[
-                        node(lx_r - 112.0, ear_y - 6.0, 0.96, 0.28),
-                        node(lx_r - 24.0, ear_y + 2.0, 1.0, 0.0),
+                        node_w(gx + 54.0, XH + OV - bw_h * 0.54, 1.0, 0.0, 0.86),
+                        node_w(g_ur - 8.0, XH + OV - bw_h * 0.44, 1.0, 0.04, 0.88),
+                        node_w(lx_r - 12.0, XH + OV - bw_h * 0.40, 1.0, 0.0, 0.86),
                     ],
-                    bw_v * 0.86,
-                    bw_h * 0.84,
+                    bw_v * 0.88,
+                    bw_h * 0.86,
                     K_SWISS,
                     None,
                     None,
                     true,
                 ),
+                // Wide airy elliptical lower loop
                 ring(lx_l + 6.0, DESC - OV * 0.6, lx_r - 6.0, g_bot_y1, bw_v * 0.95, bw_h * 0.94, K_SWISS),
+                // Seamless S-neck anchored ON the bottom centerline of upper bowl -> top centerline of lower loop!
                 cubic_stroke(
                     &[
-                        node(lx_l + 108.0, g_top_y0 + bw_h * 0.42, -0.82, -0.57),
-                        node(lx_l + 58.0, (g_top_y0 + g_bot_y1) * 0.50, -0.15, -0.99),
-                        node(cx - 10.0, g_bot_y1 - bw_h * 0.42, 1.0, 0.0),
+                        node_w(gx - 28.0, g_top_y0 + bw_h * 0.50, -1.0, -0.08, 0.86),
+                        node_w(g_ul + bw_v * 0.28, (g_top_y0 + g_bot_y1) * 0.50, -0.05, -1.0, 0.88),
+                        node_w(cx + 12.0, g_bot_y1 - bw_h * 0.48, 1.0, 0.0, 0.86),
                     ],
-                    bw_v * 0.88,
-                    bw_h * 0.86,
+                    bw_v * 0.90,
+                    bw_h * 0.88,
                     K_SWISS,
                     None,
                     None,
@@ -1413,12 +1420,12 @@ pub fn build_master_glyphs(v: f64, h: f64) -> GlyphMap {
         );
     }
 
-    // 2 — smooth C1 Swiss arch flowing cleanly into baseline bar (zero left overhang, zero shoulder kink)
+    // 2 — smooth C1 Swiss arch anchored cleanly inside baseline bar (zero left overhang!)
     {
         let arch_r = lx_r - 8.0 - v * 0.5;
         let arch_l = lx_l + 12.0 + v * 0.48;
-        let end_x = lx_l + v * 0.64;
-        let end_y = h * 0.54;
+        let end_x = lx_l + v * 0.88;
+        let end_y = h * 0.52;
         put(
             "two",
             GlyphShape::merge([
@@ -1428,7 +1435,7 @@ pub fn build_master_glyphs(v: f64, h: f64) -> GlyphMap {
                         node(cx, CAP + OV - h * 0.48, 1.0, 0.0),
                         node(arch_r, CAP * 0.72, 0.0, -1.0),
                         node(cx + 38.0, CAP * 0.42, -0.58, -0.81),
-                        node(end_x, end_y, -0.68, -0.73),
+                        node_w(end_x, end_y, -0.68, -0.73, 0.88),
                     ],
                     v * 0.94,
                     h * 0.94,
@@ -1443,7 +1450,7 @@ pub fn build_master_glyphs(v: f64, h: f64) -> GlyphMap {
         );
     }
 
-    // 3 — optically proportioned Swiss 3 (narrower upper bowl, tapered waist to prevent dark knot)
+    // 3 — optically proportioned Swiss 3 with tapered waist entry
     {
         let m3 = CAP * 0.54;
         put(
@@ -1454,10 +1461,10 @@ pub fn build_master_glyphs(v: f64, h: f64) -> GlyphMap {
                         node(lx_l + 24.0 + v * 0.45, CAP * 0.79, 0.10, 1.0),
                         node(cx - 2.0, CAP + OV - h * 0.48, 1.0, 0.0),
                         node(lx_r - 22.0 - v * 0.48, (CAP + m3) * 0.50, 0.0, -1.0),
-                        node(cx - 26.0, m3, -1.0, 0.0),
+                        node_w(cx - 26.0, m3, -1.0, 0.0, 0.84),
                     ],
                     v * 0.92,
-                    h * 0.86,
+                    h * 0.90,
                     K_SWISS,
                     Some(0.0),
                     None,
@@ -1465,13 +1472,13 @@ pub fn build_master_glyphs(v: f64, h: f64) -> GlyphMap {
                 ),
                 cubic_stroke(
                     &[
-                        node(cx - 26.0, m3, 1.0, 0.0),
+                        node_w(cx - 26.0, m3, 1.0, 0.0, 0.84),
                         node(lx_r - v * 0.48, m3 * 0.50, 0.0, -1.0),
                         node(cx, -OV + h * 0.48, -1.0, 0.0),
                         node(lx_l + 6.0 + v * 0.45, CAP * 0.21, -0.10, 1.0),
                     ],
                     v * 0.95,
-                    h * 0.90,
+                    h * 0.92,
                     K_SWISS,
                     None,
                     Some(0.0),
@@ -1553,7 +1560,7 @@ pub fn build_master_glyphs(v: f64, h: f64) -> GlyphMap {
         );
     }
 
-    // 6 — independently sculpted Swiss 6 with curved superellipse spine & open upper aperture
+    // 6 — C1-tangent spine anchored cleanly on bowl's left centerline
     {
         let b6 = CAP * 0.56;
         put(
@@ -1562,8 +1569,8 @@ pub fn build_master_glyphs(v: f64, h: f64) -> GlyphMap {
                 ring(lx_l, -OV, lx_r, b6 + OV, v * 0.94, h * 0.88, K_SWISS),
                 cubic_stroke(
                     &[
-                        node(lx_l + v * 0.47, b6 * 0.46, 0.0, 1.0),
-                        node(lx_l + 12.0 + v * 0.47, CAP * 0.72, 0.24, 0.97),
+                        node_w(lx_l + v * 0.47, b6 * 0.50, 0.0, 1.0, 0.96),
+                        node(lx_l + 10.0 + v * 0.47, CAP * 0.72, 0.22, 0.975),
                         node(cx + 14.0, CAP + OV - h * 0.48, 1.0, 0.0),
                         node(lx_r - 12.0 - v * 0.46, CAP * 0.83, 0.08, -1.0),
                     ],
@@ -1579,7 +1586,7 @@ pub fn build_master_glyphs(v: f64, h: f64) -> GlyphMap {
         );
     }
 
-    // 9 — independently sculpted Swiss 9 (NOT a 180° clone of 6: 5% tighter upper bowl for optical gravity!)
+    // 9 — independently sculpted Swiss 9 with C1-tangent right spine
     {
         let b9 = CAP * 0.46;
         put(
@@ -1588,8 +1595,8 @@ pub fn build_master_glyphs(v: f64, h: f64) -> GlyphMap {
                 ring(lx_l + 6.0, b9 - OV, lx_r - 4.0, CAP + OV, v * 0.93, h * 0.88, K_SWISS),
                 cubic_stroke(
                     &[
-                        node(lx_r - 4.0 - v * 0.465, (CAP + b9) * 0.52, 0.0, -1.0),
-                        node(lx_r - 16.0 - v * 0.465, CAP * 0.28, -0.24, -0.97),
+                        node_w(lx_r - 4.0 - v * 0.465, (CAP + b9) * 0.50, 0.0, -1.0, 0.96),
+                        node(lx_r - 14.0 - v * 0.465, CAP * 0.28, -0.22, -0.975),
                         node(cx - 12.0, -OV + h * 0.48, -1.0, 0.0),
                         node(lx_l + 14.0 + v * 0.46, CAP * 0.17, -0.08, 1.0),
                     ],

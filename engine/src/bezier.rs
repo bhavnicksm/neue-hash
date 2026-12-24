@@ -446,6 +446,11 @@ pub fn node(x: f64, y: f64, tx: f64, ty: f64) -> StrokeNode {
     StrokeNode { x, y, tx, ty, ws: 1.0 }
 }
 
+#[inline]
+pub fn node_w(x: f64, y: f64, tx: f64, ty: f64, ws: f64) -> StrokeNode {
+    StrokeNode { x, y, tx, ty, ws }
+}
+
 /// Modulated cubic-Bezier stroke along smooth tangent nodes.
 /// `cut0`/`cut1` optionally specify terminal cut angle in degrees (0 = horizontal).
 pub fn cubic_stroke(
