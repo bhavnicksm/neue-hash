@@ -80,8 +80,8 @@ def rrect(x0, y0, x1, y1, r=None):
     x0, x1 = min(x0, x1), max(x0, x1)
     y0, y1 = min(y0, y1), max(y0, y1)
     if r is None:
-        r = min(w, h) * 0.28
-    r = max(1.0, min(r, w * 0.46, h * 0.46))
+        r = min(w, h) * 0.055
+    r = max(1.0, min(r, 4.5, w * 0.46, h * 0.46))
     k = r * K_ROUND
     return contour(
         (x0 + r, y0),
@@ -123,7 +123,7 @@ def seg_stroke(x0, y0, x1, y1, w, rounded=True):
     nx, ny = -uy * hw, ux * hw
     if not rounded:
         return poly((x0 - nx, y0 - ny), (x0 + nx, y0 + ny), (x1 + nx, y1 + ny), (x1 - nx, y1 - ny))
-    r = min(hw * 0.55, length * 0.25)
+    r = min(hw * 0.14, 4.5, length * 0.25)
     c = r * 1.15
     a0, b0 = (x0 + nx, y0 + ny), (x0 - nx, y0 - ny)
     a1, b1 = (x1 + nx, y1 + ny), (x1 - nx, y1 - ny)
@@ -223,9 +223,9 @@ def cubic_stroke(nodes, v, h, k=K_SWISS, cut0=None, cut1=None, rounded=True):
     for i in range(m - 1):
         segs.append(_cubic_between(left[i], tans[i], left[i + 1], tans[i + 1], k))
 
-    # End cap (soft-rounded cubic arc when rounded=True)
+    # End cap (whisper-soft micro-fillet when rounded=True)
     if rounded:
-        c_end = hws[-1] * 0.58
+        c_end = min(hws[-1] * 0.14, 4.5)
         ux1, uy1 = tans[-1]
         segs.append((
             (left[-1][0] + ux1 * c_end, left[-1][1] + uy1 * c_end),
@@ -245,9 +245,9 @@ def cubic_stroke(nodes, v, h, k=K_SWISS, cut0=None, cut1=None, rounded=True):
         )
         segs.append((c1, c2, end_pt))
 
-    # Start cap (soft-rounded cubic arc closing back to left[0])
+    # Start cap (whisper-soft micro-fillet closing back to left[0])
     if rounded:
-        c_st = hws[0] * 0.58
+        c_st = min(hws[0] * 0.14, 4.5)
         ux0, uy0 = tans[0]
         segs.append((
             (right[0][0] - ux0 * c_st, right[0][1] - uy0 * c_st),
