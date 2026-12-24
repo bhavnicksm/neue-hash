@@ -8,7 +8,7 @@ contour = [x0, y0, n, x, y, ..., n, x, y, ...] with n = 1 line, 2 quadratic, 3 c
 import json, sys
 from lint_outlines import load, analyse
 
-CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789#+-"
+CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789#@&$%*+-=<>/\\|~^_!?()[]{}.,:;'\"`"
 WEIGHTS = [300, 400, 700]
 
 

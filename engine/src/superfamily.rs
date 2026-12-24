@@ -148,7 +148,13 @@ pub fn build_serif_glyphs(v: f64, h: f64) -> GlyphMap {
         } else {
             let mut all = vec![shape];
             all.extend(extra);
-            out.insert(name, (adv, GlyphShape::merge(all)));
+            let merged = GlyphShape::merge(all);
+            // serifs must not eat the side bearings
+            let (bx0, _, bx1, _) = merged.bbox();
+            let min_sb = 30.0;
+            let shift = (min_sb - bx0).max(0.0);
+            let grow = (bx1 + shift + min_sb - adv).max(0.0);
+            out.insert(name, (adv + grow, merged.translate(shift, 0.0)));
         }
     }
     out
