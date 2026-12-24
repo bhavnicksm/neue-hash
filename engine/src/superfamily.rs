@@ -157,7 +157,7 @@ pub fn build_serif_glyphs(v: f64, h: f64) -> GlyphMap {
 pub fn build_pixel_master(elsh: f64) -> GlyphMap {
     let mut out = BTreeMap::new();
     out.insert(".notdef".to_string(), (ADV, ring(90.0, 40.0, 470.0, CAP - 40.0, 69.0, 69.0, 0.75)));
-    for &(name, _) in PIXEL_GLYPHS {
+    for &(name, _, _) in PIXEL_GLYPHS {
         let cells = bitmap_to_cells(name);
         if cells.is_empty() {
             out.insert(name.to_string(), (ADV, GlyphShape::empty()));

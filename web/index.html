@@ -10,25 +10,25 @@
   <style>
     @font-face {
       font-family: "Neue Hash Mono";
-      src: url("/fonts/NeueHash-Mono[wght].ttf?v=7") format("truetype");
+      src: url("/fonts/NeueHash-Mono[wght].ttf?v=8") format("truetype");
       font-weight: 300 700;
       font-display: swap;
     }
     @font-face {
       font-family: "Neue Hash Sans";
-      src: url("/fonts/NeueHash-Sans[wght].ttf?v=7") format("truetype");
+      src: url("/fonts/NeueHash-Sans[wght].ttf?v=8") format("truetype");
       font-weight: 300 700;
       font-display: swap;
     }
     @font-face {
       font-family: "Neue Hash Serif";
-      src: url("/fonts/NeueHash-Serif[wght].ttf?v=7") format("truetype");
+      src: url("/fonts/NeueHash-Serif[wght].ttf?v=8") format("truetype");
       font-weight: 300 700;
       font-display: swap;
     }
     @font-face {
       font-family: "Neue Hash Pixel";
-      src: url("/fonts/NeueHash-Pixel[ELSH].ttf?v=7") format("truetype");
+      src: url("/fonts/NeueHash-Pixel[ELSH].ttf?v=8") format("truetype");
       font-weight: 400;
       font-display: swap;
     }
@@ -679,19 +679,29 @@
     .ledger-icon { width: 16px; height: 16px; stroke: var(--fg); fill: none; stroke-width: 1.5; flex-shrink: 0; }
     .ledger-val { font-family: "Neue Hash Mono", monospace; font-size: 15px; color: var(--fg); }
 
-    /* 2. Synchronized 4-Voice X-Ray Loupe */
-    .loupe-band { border-bottom: 1px solid var(--line); padding: 48px 40px 56px; position: relative; }
-    .band-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 32px; font-family: "Neue Hash Mono", monospace; font-size: 13px; }
+    /* 2. Original Neue Hash Section: One Screen, Four Voices (Shared Baseline Grid Compositor) */
+    .comp-band { border-bottom: 1px solid var(--line); padding: 48px 40px 56px; }
+    .band-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 28px; font-family: "Neue Hash Mono", monospace; font-size: 13px; }
     .pill-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-    .pill { padding: 5px 11px; border: 1px solid var(--line); font-family: "Neue Hash Mono", monospace; font-size: 13px; color: var(--muted); transition: border-color .15s, color .15s, background .15s; }
+    .pill { padding: 5px 11px; border: 1px solid var(--line); font-family: "Neue Hash Mono", monospace; font-size: 13px; color: var(--muted); transition: border-color .15s, color .15s; }
     .pill:hover { border-color: var(--fg); color: var(--fg); }
     .pill.active { border-color: var(--accent); color: var(--accent); }
-    .loupe-stage { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px dashed var(--line-strong); border-bottom: 1px dashed var(--line-strong); cursor: crosshair; touch-action: none; }
-    .loupe-card { position: relative; display: flex; flex-direction: column; align-items: center; padding: 16px 8px 20px; border-right: 1px solid var(--line); }
-    .loupe-card:last-child { border-right: none; }
-    .loupe-canvas { width: 100%; max-width: 280px; height: 260px; display: block; }
-    .loupe-cap { margin-top: 8px; font-family: "Neue Hash Mono", monospace; font-size: 12px; color: var(--muted); letter-spacing: 0.03em; }
-    .loupe-hint { font-family: "Neue Hash Mono", monospace; font-size: 12px; color: var(--muted); }
+    .comp-sheet { position: relative; border: 1px solid var(--line-strong); display: grid; grid-template-columns: 220px 1fr; overflow: hidden; }
+    .comp-sheet.show-rhythm::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 27px, rgba(255,46,46,0.22) 27px, rgba(255,46,46,0.22) 28px);
+    }
+    .comp-rail { border-right: 1px solid var(--line); padding: 28px 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; }
+    .comp-badge { font-size: 18px; line-height: 28px; color: var(--accent); letter-spacing: 0.06em; }
+    .comp-nav { font-size: 14px; line-height: 28px; color: var(--muted); display: flex; flex-direction: column; }
+    .comp-nav span.on { color: var(--fg); }
+    .comp-body { padding: 28px 36px; display: flex; flex-direction: column; gap: 28px; }
+    .comp-h2 { font-size: 36px; line-height: 42px; letter-spacing: -0.025em; font-weight: 400; margin: 0; }
+    .comp-p { font-size: 16px; line-height: 28px; color: var(--muted); max-width: 60ch; margin: 0; }
+    .comp-code { border-top: 1px solid var(--line); padding-top: 20px; font-size: 15px; line-height: 28px; white-space: pre-wrap; font-feature-settings: "calt" 1, "zero" 1; }
 
     /* 3. Zero-Reflow Kinetic Weight Wave */
     .wave-band { border-bottom: 1px solid var(--line); padding: 48px 40px 56px; overflow: hidden; }
@@ -728,11 +738,11 @@
     .gray-sample { line-height: 1.45; overflow-wrap: anywhere; }
 
     @media (max-width: 900px) {
-      .loupe-band, .wave-band, .lig-band, .gray-band { padding: 28px 20px 36px; }
-      .loupe-stage { grid-template-columns: repeat(2, 1fr); }
-      .loupe-card:nth-child(2) { border-right: none; }
-      .loupe-card:nth-child(1), .loupe-card:nth-child(2) { border-bottom: 1px solid var(--line); }
-      .loupe-canvas { height: 190px; }
+      .comp-band, .wave-band, .lig-band, .gray-band { padding: 28px 20px 36px; }
+      .comp-sheet { grid-template-columns: 1fr; }
+      .comp-rail { border-right: none; border-bottom: 1px solid var(--line); padding: 20px; }
+      .comp-body { padding: 20px; }
+      .comp-h2 { font-size: 26px; line-height: 32px; }
       .lig-stage { grid-template-columns: 1fr; gap: 12px; }
       .gray-grid { grid-template-columns: 1fr; gap: 24px; }
     }
@@ -855,27 +865,41 @@
       </div>
     </section>
 
-    <!-- 1. SYNCHRONIZED 4-VOICE X-RAY BEZIER LOUPE -->
-    <section class="loupe-band" id="loupeBand">
+    <!-- 1. ORIGINAL NEUE HASH SECTION: ONE SCREEN, FOUR VOICES (SHARED 28PX RHYTHM COMPOSITOR) -->
+    <section class="comp-band" id="compBand">
       <div class="band-head">
-        <div class="pill-row" id="loupeGlyphs">
-          <span class="muted" style="margin-right:6px;">X-RAY LOUPE</span>
-          <button class="pill active" data-lg="a">a</button>
-          <button class="pill" data-lg="g">g</button>
-          <button class="pill" data-lg="0">0</button>
-          <button class="pill" data-lg="l">l</button>
-          <button class="pill" data-lg="#">#</button>
-          <button class="pill" data-lg="7">7</button>
-          <button class="pill" data-lg="Z">Z</button>
-          <button class="pill" data-lg="9">9</button>
+        <div class="pill-row">
+          <span class="muted" style="margin-right:6px;">ONE SCREEN · FOUR VOICES</span>
+          <button class="pill active" id="rhythmBtn">28px Baseline Grid</button>
         </div>
-        <span class="loupe-hint" id="loupeReadout">MOVE CURSOR TO X-RAY · 2.4× WIREFRAME</span>
+        <div class="pill-row">
+          <span class="muted" id="compWtLabel">WGHT 400</span>
+          <input id="compWtSlider" type="range" min="300" max="700" value="400" style="width:120px;" />
+          <span class="muted" id="compElshLabel" style="margin-left:10px;">PIXEL ELSH 0</span>
+          <input id="compElshSlider" type="range" min="0" max="100" value="0" style="width:100px;" />
+        </div>
       </div>
-      <div class="loupe-stage" id="loupeStage">
-        <div class="loupe-card"><canvas class="loupe-canvas" data-lvoice="Neue Hash Sans"></canvas><span class="loupe-cap">Neue Hash Sans</span></div>
-        <div class="loupe-card"><canvas class="loupe-canvas" data-lvoice="Neue Hash Serif"></canvas><span class="loupe-cap">Neue Hash Serif</span></div>
-        <div class="loupe-card"><canvas class="loupe-canvas" data-lvoice="Neue Hash Mono"></canvas><span class="loupe-cap">Neue Hash Mono</span></div>
-        <div class="loupe-card"><canvas class="loupe-canvas" data-lvoice="Neue Hash Pixel"></canvas><span class="loupe-cap">Neue Hash Pixel</span></div>
+      <div id="compSheet" class="comp-sheet show-rhythm">
+        <aside class="comp-rail">
+          <div>
+            <div id="compPixel" class="comp-badge pixel">LIVE #04</div>
+            <div class="comp-nav sans" style="margin-top:16px;">
+              <span class="on">01 · Overview</span>
+              <span>02 · Contours</span>
+              <span>03 · Ligatures</span>
+              <span>04 · Metrics</span>
+            </div>
+          </div>
+          <div class="mono muted" style="font-size:12px; line-height:28px;">LINE 940 / -260</div>
+        </aside>
+        <div class="comp-body" id="compBody">
+          <h2 class="comp-h2 serif" contenteditable="true" spellcheck="false">A monograph and a compiler sharing one vertical grid.</h2>
+          <p class="comp-p sans" contenteditable="true" spellcheck="false">Every voice in Neue Hash shares the same 940 / -260 line box and 528 UPM x-height. Serif headlines, Sans navigation chrome, Mono source code, and Pixel telemetry badges lock to one baseline without manual line-height hacks.</p>
+          <div class="comp-code mono" contenteditable="true" spellcheck="false"><span class="muted">// Neue Hash Mono · 560 UPM · calt + zero</span>
+<span class="muted">pub fn</span> verify(a: u32, b: u32) <span class="accent">-&gt;</span> bool {
+    a <span class="accent">!==</span> b &amp;&amp; (a |&gt; hash) <span class="accent">===</span> 0
+}</div>
+        </div>
       </div>
     </section>
 
@@ -1478,121 +1502,25 @@
     applyRoute(false);
 
     // =========================================================
-    // 1. SYNCHRONIZED 4-VOICE X-RAY BEZIER LOUPE
+    // 1. ONE SCREEN · FOUR VOICES (SHARED 28PX RHYTHM COMPOSITOR)
     // =========================================================
-    const loupeState = { glyph: "a", nx: 0.62, ny: 0.66 };
-    const loupeCanvases = Array.from(document.querySelectorAll(".loupe-canvas"));
-
-    function drawLoupes() {
-      const style = getComputedStyle(document.documentElement);
-      const fg = style.getPropertyValue("--fg").trim();
-      const bg = style.getPropertyValue("--bg").trim();
-      const line = style.getPropertyValue("--line-strong").trim();
-      const accent = style.getPropertyValue("--accent").trim();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-      loupeCanvases.forEach(cv => {
-        const rect = cv.getBoundingClientRect();
-        if (!rect.width || !rect.height) return;
-        const w = Math.round(rect.width * dpr);
-        const h = Math.round(rect.height * dpr);
-        if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
-        const ctx = cv.getContext("2d");
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        const cw = rect.width, ch = rect.height;
-        ctx.clearRect(0, 0, cw, ch);
-
-        const fontName = cv.dataset.lvoice;
-        const fontSize = Math.min(cw * 0.72, ch * 0.74);
-        const baseY = ch * 0.78;
-        const cx = cw * 0.5;
-
-        // Shared metric hairlines
-        ctx.save();
-        ctx.strokeStyle = line;
-        ctx.setLineDash([3, 4]);
-        ctx.lineWidth = 1;
-        [baseY, baseY - fontSize * 0.528, baseY - fontSize * 0.72].forEach(y => {
-          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cw, y); ctx.stroke();
-        });
-        ctx.restore();
-
-        // Main filled glyph
-        ctx.save();
-        ctx.font = `400 ${fontSize}px "${fontName}", monospace`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "alphabetic";
-        ctx.fillStyle = fg;
-        ctx.fillText(loupeState.glyph, cx, baseY);
-        ctx.restore();
-
-        // Synchronized X-Ray Wireframe Loupe
-        const lx = loupeState.nx * cw;
-        const ly = loupeState.ny * ch;
-        const r = Math.min(cw, ch) * 0.21;
-        const zoom = 2.4;
-
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(lx, ly, r, 0, Math.PI * 2);
-        ctx.fillStyle = bg;
-        ctx.fill();
-        ctx.clip();
-
-        // Subtle red coordinate grid inside loupe
-        ctx.strokeStyle = line;
-        ctx.lineWidth = 0.75;
-        ctx.beginPath();
-        ctx.moveTo(lx - r, ly); ctx.lineTo(lx + r, ly);
-        ctx.moveTo(lx, ly - r); ctx.lineTo(lx, ly + r);
-        ctx.stroke();
-
-        // Magnified wireframe stroke of the exact glyph
-        ctx.translate(lx, ly);
-        ctx.scale(zoom, zoom);
-        ctx.translate(-lx, -ly);
-        ctx.font = `400 ${fontSize}px "${fontName}", monospace`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "alphabetic";
-        ctx.fillStyle = "rgba(255,46,46,0.08)";
-        ctx.fillText(loupeState.glyph, cx, baseY);
-        ctx.strokeStyle = fg;
-        ctx.lineWidth = 1.35 / zoom;
-        ctx.strokeText(loupeState.glyph, cx, baseY);
-        ctx.restore();
-
-        // Crisp accent loupe ring
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(lx, ly, r, 0, Math.PI * 2);
-        ctx.strokeStyle = accent;
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-        ctx.restore();
-      });
-    }
-
-    const loupeStage = document.getElementById("loupeStage");
-    function updateLoupePointer(e) {
-      const card = e.target.closest(".loupe-card");
-      if (!card) return;
-      const cv = card.querySelector(".loupe-canvas");
-      const r = cv.getBoundingClientRect();
-      loupeState.nx = Math.max(0.14, Math.min(0.86, (e.clientX - r.left) / r.width));
-      loupeState.ny = Math.max(0.14, Math.min(0.86, (e.clientY - r.top) / r.height));
-      const upmX = Math.round(loupeState.nx * 560);
-      const upmY = Math.round((0.78 - loupeState.ny) * 1000);
-      document.getElementById("loupeReadout").textContent = `X-RAY (${upmX}, ${upmY}) UPM · 2.4× WIREFRAME`;
-      drawLoupes();
-    }
-    loupeStage.addEventListener("pointermove", updateLoupePointer);
-    loupeStage.addEventListener("pointerdown", updateLoupePointer);
-    document.querySelectorAll("[data-lg]").forEach(b => {
-      b.addEventListener("click", () => {
-        loupeState.glyph = b.dataset.lg;
-        document.querySelectorAll("[data-lg]").forEach(x => x.classList.toggle("active", x === b));
-        drawLoupes();
-      });
+    const compSheet = document.getElementById("compSheet");
+    const compBody = document.getElementById("compBody");
+    const compPixel = document.getElementById("compPixel");
+    document.getElementById("rhythmBtn").addEventListener("click", e => {
+      e.target.classList.toggle("active");
+      compSheet.classList.toggle("show-rhythm");
+    });
+    document.getElementById("compWtSlider").addEventListener("input", e => {
+      const w = e.target.value;
+      document.getElementById("compWtLabel").textContent = `WGHT ${w}`;
+      compBody.style.fontWeight = w;
+      compBody.style.fontVariationSettings = `"wght" ${w}`;
+    });
+    document.getElementById("compElshSlider").addEventListener("input", e => {
+      const v = e.target.value;
+      document.getElementById("compElshLabel").textContent = `PIXEL ELSH ${v}`;
+      compPixel.style.fontVariationSettings = `"ELSH" ${v}`;
     });
 
     // =========================================================
@@ -1704,11 +1632,7 @@
       document.getElementById("grayGrid").style.filter = `blur(${px}px)`;
     });
 
-    // Redraw loupes on theme/font/resize changes
-    systemLight.addEventListener("change", drawLoupes);
-    window.addEventListener("resize", drawLoupes);
     document.fonts.ready.then(() => {
-      drawLoupes();
       if (state.route === "compare") drawDiff();
     });
   </script>

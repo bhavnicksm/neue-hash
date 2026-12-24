@@ -296,10 +296,10 @@ fn build_gvar(
     b.u16(0); // minor
     b.u16(1); // axisCount
     b.u16(0); // sharedTupleCount
-    b.u32(0); // sharedTuplesOffset
+    let data_off = 20 + (order.len() + 1) * 4;
+    b.u32(data_off as u32); // sharedTuplesOffset (must be >= header end for OTS!)
     b.u16(order.len() as u16);
     b.u16(1); // flags: 32-bit offsets
-    let data_off = 20 + (order.len() + 1) * 4;
     b.u32(data_off as u32);
     for off in offsets {
         b.u32(off);

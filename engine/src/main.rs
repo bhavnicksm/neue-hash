@@ -98,6 +98,8 @@ fn main() {
     let pix_33 = build_pixel_master(33.0);
     let pix_66 = build_pixel_master(66.0);
     let pix_100 = build_pixel_master(100.0);
+    render_proof_sheet(&pix_0, &upper, 13, &format!("{proof_dir}/pixel_upper.png"));
+    render_proof_sheet(&pix_0, &lower, 13, &format!("{proof_dir}/pixel_lower.png"));
     let pixel_ttf = build_variable_ttf(FontSpec {
         family: "Neue Hash Pixel",
         ps_name: "NeueHash-Pixel",
