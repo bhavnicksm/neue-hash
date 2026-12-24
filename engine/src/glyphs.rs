@@ -1937,10 +1937,10 @@ pub fn build_master_glyphs(v: f64, h: f64) -> GlyphMap {
     put(
         "numbersign",
         GlyphShape::merge([
-            diag(cx - 88.0, 0.0, cx - 50.0, CAP, v * 0.88),
-            diag(cx + 50.0, 0.0, cx + 88.0, CAP, v * 0.88),
-            rect(x_l - 6.0, CAP * 0.62, x_r + 6.0, CAP * 0.62 + h * 0.92),
-            rect(x_l - 14.0, CAP * 0.27, x_r - 2.0, CAP * 0.27 + h * 0.92),
+            diag(cx - 146.0, 0.0, cx - 50.0, CAP, v * 0.84),
+            diag(cx + 50.0, 0.0, cx + 146.0, CAP, v * 0.84),
+            rect(cx - 226.0 + 16.0, CAP * 0.62, cx + 226.0 + 16.0, CAP * 0.62 + h * 0.92),
+            rect(cx - 226.0 - 22.0, CAP * 0.27, cx + 226.0 - 22.0, CAP * 0.27 + h * 0.92),
         ]),
         ADV,
     );
