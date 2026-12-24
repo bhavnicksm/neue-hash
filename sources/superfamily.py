@@ -84,10 +84,18 @@ def build_serif_glyphs(v, h):
         x0, y0, x1, y1 = shape.bbox()
         extra = []
         # Add clean editorial foot & head serifs with fixed contour count across all weights
-        if name in ('H', 'N', 'M', 'K', 'R'):
+        if name in ('H', 'N', 'M', 'K'):
             extra.append(rect(x0 - sl * 0.55, 0, x0 + v + sl * 0.55, sh))
             extra.append(rect(x1 - v - sl * 0.55, 0, x1 + sl * 0.55, sh))
             extra.append(rect(x0 - sl * 0.55, CAP - sh, x0 + v + sl * 0.55, CAP))
+            extra.append(rect(x1 - v - sl * 0.55, CAP - sh, x1 + sl * 0.55, CAP))
+        elif name == 'R':
+            extra.append(rect(x0 - sl * 0.55, 0, x0 + v + sl * 0.55, sh))
+            extra.append(rect(x1 - v - sl * 0.55, 0, x1 + sl * 0.55, sh))
+            extra.append(rect(x0 - sl * 0.55, CAP - sh, x0 + v + sl * 0.55, CAP))
+        elif name == 'U':
+            extra.append(rect(x0 - sl * 0.55, CAP - sh, x0 + v + sl * 0.55, CAP))
+            extra.append(rect(x1 - v - sl * 0.55, CAP - sh, x1 + sl * 0.55, CAP))
         elif name in ('B', 'D', 'E', 'F', 'L', 'P'):
             extra.append(rect(x0 - sl * 0.55, 0, x0 + v + sl * 0.55, sh))
             extra.append(rect(x0 - sl * 0.55, CAP - sh, x0 + v + sl * 0.55, CAP))
