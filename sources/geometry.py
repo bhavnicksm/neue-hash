@@ -258,34 +258,43 @@ def cubic_stroke(nodes, v, h, k=K_SWISS, cut0=None, cut1=None, rounded=True):
     return contour(left[0], *segs, hole=False)
 
 
+def _pixel_quad(cx, cy, rx, ry, c1x, c1y, c2x, c2y):
+    """Symmetric 4-cubic pixel cell centered at (cx, cy) with fixed topology across ELSH."""
+    return contour(
+        (cx + rx, cy),
+        ((cx + c1x, cy + c1y), (cx + c2x, cy + c2y), (cx, cy + ry)),
+        ((cx - c2x, cy + c2y), (cx - c1x, cy + c1y), (cx - rx, cy)),
+        ((cx - c1x, cy - c1y), (cx - c2x, cy - c2y), (cx, cy - ry)),
+        ((cx + c2x, cy - c2y), (cx + c1x, cy - c1y), (cx + rx, cy)),
+        hole=False,
+    )
+
+
 def pixel_cell(cx, cy, size, elsh):
     """Variable pixel primitive for Neue Hash Pixel (ELSH axis 0..100).
 
-    Emits a fixed 4-cubic contour across all ELSH values so varLib interpolates:
-      ELSH = 0   -> Square  (k = 0.998, 100% full-bleed architectural block)
-      ELSH = 33  -> Circle  (k = 0.552, 84% crisp LED dot)
-      ELSH = 66  -> Grid    (k = 0.995, 72% crisp gapped matrix square)
-      ELSH = 100 -> Diamond (k = 0.02,  94% sharp geometric diamond)
+    Emits a fixed 4-cubic contour across all ELSH values so varLib interpolates
+    dramatically across 4 distinct visual modes:
+      ELSH = 0   -> Block    (bold full-bleed brutalist solid squares)
+      ELSH = 33  -> LED      (crisp airy separated circular dots)
+      ELSH = 66  -> Scanline (wide razor-thin horizontal CRT bars)
+      ELSH = 100 -> Star     (oversized concave 4-point sparkle stars)
     """
     half = size * 0.5
-    if elsh <= 33:
-        t = elsh / 33.0
-        scale = 1.00 + (0.84 - 1.00) * t
-        k = 0.998 + (0.552 - 0.998) * t
-        r = half * scale
-        return blob(cx - r, cy - r, cx + r, cy + r, k=k)
-    elif elsh <= 66:
-        t = (elsh - 33.0) / 33.0
-        scale = 0.84 + (0.72 - 0.84) * t
-        k = 0.552 + (0.995 - 0.552) * t
-        r = half * scale
-        return blob(cx - r, cy - r, cx + r, cy + r, k=k)
-    else:
-        t = (elsh - 66.0) / 34.0
-        scale = 0.72 + (0.94 - 0.72) * t
-        k = 0.995 + (0.02 - 0.995) * t
-        r = half * scale
-        return blob(cx - r, cy - r, cx + r, cy + r, k=k)
+    # Exact keyframe geometry: (rx, ry, c1x, c1y, c2x, c2y) in units of `half`
+    stops = [
+        (0.0,   (1.12, 1.12, 1.12, 1.11, 1.11, 1.12)),   # Bold solid block
+        (33.0,  (0.62, 0.62, 0.62, 0.34, 0.34, 0.62)),   # Airy LED dot
+        (66.0,  (1.22, 0.34, 1.22, 0.33, 1.20, 0.34)),   # Horizontal CRT scanline
+        (100.0, (1.26, 1.26, 0.16, 0.16, 0.16, 0.16)),   # Concave 4-point sparkle star
+    ]
+    for i in range(len(stops) - 1):
+        e0, p0 = stops[i]
+        e1, p1 = stops[i + 1]
+        if elsh <= e1 or i == len(stops) - 2:
+            t = max(0.0, min(1.0, (elsh - e0) / (e1 - e0)))
+            vals = [half * (a + (b - a) * t) for a, b in zip(p0, p1)]
+            return _pixel_quad(cx, cy, *vals)
 
 
 def signed_area(start, segs):

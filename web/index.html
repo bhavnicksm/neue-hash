@@ -28,7 +28,7 @@
     }
     @font-face {
       font-family: "Neue Hash Pixel";
-      src: url("/fonts/NeueHash-Pixel[ELSH].woff2?v=4") format("woff2");
+      src: url("/fonts/NeueHash-Pixel[ELSH].woff2?v=5") format("woff2");
       font-weight: 400;
       font-display: swap;
     }
@@ -429,9 +429,9 @@
     }
     .pixel-specimen {
       font-family: "Neue Hash Pixel", monospace;
-      font-size: clamp(32px, 5.2vw, 76px);
-      line-height: 0.98;
-      letter-spacing: 0.01em;
+      font-size: clamp(40px, 6.6vw, 94px);
+      line-height: 1.0;
+      letter-spacing: 0.02em;
     }
     .elsh-stops {
       display: flex;
@@ -451,23 +451,16 @@
     .elsh-shape { width: 24px; height: 24px; background: var(--fg); }
     .elsh-shape.circle { border-radius: 999px; }
     .elsh-shape.grid {
-      background: transparent;
-      border: 2px solid var(--fg);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .elsh-shape.grid::after {
-      content: "";
-      width: 10px;
-      height: 10px;
+      width: 28px;
+      height: 8px;
+      margin: 8px 0;
       background: var(--fg);
     }
     .elsh-shape.diamond {
-      width: 18px;
-      height: 18px;
-      transform: rotate(45deg);
-      margin: 3px;
+      width: 22px;
+      height: 22px;
+      background: var(--fg);
+      clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
     }
 
     /* Footer */
@@ -1084,7 +1077,7 @@
       state.elsh = Number(val);
       document.getElementById("elshSlider").value = state.elsh;
       document.getElementById("pixelSpecimen").style.fontVariationSettings = `"ELSH" ${state.elsh}`;
-      const stopName = state.elsh < 17 ? "SQUARE" : state.elsh < 50 ? "CIRCLE" : state.elsh < 83 ? "GRID" : "DIAMOND";
+      const stopName = state.elsh < 17 ? "BLOCK" : state.elsh < 50 ? "LED DOT" : state.elsh < 83 ? "SCANLINE" : "SPARKLE STAR";
       document.getElementById("elshLabel").textContent = `ELSH ${state.elsh} · ${stopName}`;
       document.querySelectorAll(".elsh-btn").forEach(b => {
         b.classList.toggle("active", Math.abs(Number(b.dataset.elsh) - state.elsh) <= 10);
