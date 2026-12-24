@@ -46,18 +46,20 @@
       --ref-code: #C4C4C4;
       --ref-kw: #737373;
     }
-    html[data-theme="light"] {
-      --bg: #FFFFFF;
-      --fg: #000000;
-      --muted: #525252;
-      --subtle: #404040;
-      --line: #E5E5E5;
-      --line-strong: #D4D4D4;
-      --accent: #E11D1D;
-      --inv-bg: #000000;
-      --inv-fg: #FFFFFF;
-      --ref-code: #404040;
-      --ref-kw: #8C8C8C;
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #FFFFFF;
+        --fg: #000000;
+        --muted: #525252;
+        --subtle: #404040;
+        --line: #E5E5E5;
+        --line-strong: #D4D4D4;
+        --accent: #E11D1D;
+        --inv-bg: #000000;
+        --inv-fg: #FFFFFF;
+        --ref-code: #404040;
+        --ref-kw: #8C8C8C;
+      }
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -692,7 +694,6 @@
     </nav>
 
     <div class="nav-right">
-      <button id="themeToggle" class="muted">Dark / <span style="color:var(--fg)">Light</span></button>
       <button id="routeToggle" class="muted">Compare</button>
       <button id="openDownload" class="btn-outline">Download</button>
     </div>
@@ -987,9 +988,10 @@
   </div>
 
   <script>
+    const systemLight = window.matchMedia("(prefers-color-scheme: light)");
     const state = {
       route: window.location.pathname.startsWith("/compare") ? "compare" : "home",
-      theme: localStorage.getItem("nh-theme") || "dark",
+      theme: systemLight.matches ? "light" : "dark",
       voice: "Mono",
       wght: 400,
       elsh: 0,
@@ -1009,12 +1011,8 @@
     };
 
     function applyTheme() {
+      state.theme = systemLight.matches ? "light" : "dark";
       document.documentElement.setAttribute("data-theme", state.theme);
-      localStorage.setItem("nh-theme", state.theme);
-      const toggle = document.getElementById("themeToggle");
-      toggle.innerHTML = state.theme === "dark"
-        ? '<span style="color:var(--fg)">Dark</span> / Light'
-        : 'Dark / <span style="color:var(--fg)">Light</span>';
       if (state.route === "compare") drawDiff();
     }
 
@@ -1241,10 +1239,7 @@
     }
 
     // Event Wiring
-    document.getElementById("themeToggle").addEventListener("click", () => {
-      state.theme = state.theme === "dark" ? "light" : "dark";
-      applyTheme();
-    });
+    systemLight.addEventListener("change", applyTheme);
     document.getElementById("routeToggle").addEventListener("click", () => {
       state.route = state.route === "home" ? "compare" : "home";
       applyRoute(true);
