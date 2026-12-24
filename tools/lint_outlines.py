@@ -5,7 +5,7 @@ Reads a compiled font, unions overlapping contours (what the rasterizer shows),
 and measures per glyph:
   kink    near-smooth joins that are not smooth (turn 1.5-30 deg)
   seam    kinks sitting on a point created by two overlapping contours crossing
-  wobble  curvature sign flips between neighbouring curve segments
+  wobble  curvature sign flips where both sides bend at a 12-300 unit radius
   kjump   large curvature jumps at smooth curve-to-curve joins
   stub    slivers under 2 units left where overlapping contours cross
 
@@ -141,7 +141,9 @@ def analyse(font, ch):
                 ka, kb = curvature(a, True) / sc, curvature(b, False) / sc
                 big = max(abs(ka), abs(kb))
                 if big > 1 / 600:
-                    if ka * kb < 0 and min(abs(ka), abs(kb)) > 1 / 1500:
+                    # a flip is a wobble only when both sides bend visibly; a gentle flip is
+                    # an S inflection and a very tight side is a rounded corner
+                    if ka * kb < 0 and 1 / 300 < min(abs(ka), abs(kb)) and big < 1 / 12:
                         res["wobble"] += 1
                         res["issues"].append(("wobble", p, round(1 / ka), round(1 / kb)))
                     elif abs(ka - kb) / big > 0.6 and min(la, lb) > 12:
