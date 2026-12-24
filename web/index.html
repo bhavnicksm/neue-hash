@@ -3,32 +3,32 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Neue Hash — Parametric Swiss Variable Typeface</title>
+  <title>Neue Hash — Variable Typeface System</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300..700&family=Fragment+Mono&family=Geist+Mono:wght@300..700&family=IBM+Plex+Mono:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300..700&display=swap" rel="stylesheet" />
   <style>
     @font-face {
       font-family: "Neue Hash Mono";
-      src: url("/fonts/NeueHash-Mono[wght].ttf?v=8") format("truetype");
+      src: url("/fonts/NeueHash-Mono[wght].ttf?v=9") format("truetype");
       font-weight: 300 700;
       font-display: swap;
     }
     @font-face {
       font-family: "Neue Hash Sans";
-      src: url("/fonts/NeueHash-Sans[wght].ttf?v=8") format("truetype");
+      src: url("/fonts/NeueHash-Sans[wght].ttf?v=9") format("truetype");
       font-weight: 300 700;
       font-display: swap;
     }
     @font-face {
       font-family: "Neue Hash Serif";
-      src: url("/fonts/NeueHash-Serif[wght].ttf?v=8") format("truetype");
+      src: url("/fonts/NeueHash-Serif[wght].ttf?v=9") format("truetype");
       font-weight: 300 700;
       font-display: swap;
     }
     @font-face {
       font-family: "Neue Hash Pixel";
-      src: url("/fonts/NeueHash-Pixel[ELSH].ttf?v=8") format("truetype");
+      src: url("/fonts/NeueHash-Pixel[ELSH].ttf?v=9") format("truetype");
       font-weight: 400;
       font-display: swap;
     }
@@ -692,16 +692,16 @@
       position: absolute;
       inset: 0;
       pointer-events: none;
-      background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 27px, rgba(255,46,46,0.22) 27px, rgba(255,46,46,0.22) 28px);
+      background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 19px, rgba(255,46,46,0.28) 19px, rgba(255,46,46,0.28) 20px, transparent 20px, transparent 28px);
     }
-    .comp-rail { border-right: 1px solid var(--line); padding: 28px 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; }
-    .comp-badge { font-size: 18px; line-height: 28px; color: var(--accent); letter-spacing: 0.06em; }
-    .comp-nav { font-size: 14px; line-height: 28px; color: var(--muted); display: flex; flex-direction: column; }
+    .comp-rail { border-right: 1px solid var(--line); padding: 28px 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 28px; }
+    .comp-badge { font-size: 16px; line-height: 28px; color: var(--accent); letter-spacing: 0.06em; }
+    .comp-nav { font-size: 15px; line-height: 28px; color: var(--muted); display: flex; flex-direction: column; margin-top: 28px; }
     .comp-nav span.on { color: var(--fg); }
     .comp-body { padding: 28px 36px; display: flex; flex-direction: column; gap: 28px; }
-    .comp-h2 { font-size: 36px; line-height: 42px; letter-spacing: -0.025em; font-weight: 400; margin: 0; }
+    .comp-h2 { font-size: 32px; line-height: 56px; letter-spacing: -0.025em; font-weight: 400; margin: 0; transform: translateY(7px); }
     .comp-p { font-size: 16px; line-height: 28px; color: var(--muted); max-width: 60ch; margin: 0; }
-    .comp-code { border-top: 1px solid var(--line); padding-top: 20px; font-size: 15px; line-height: 28px; white-space: pre-wrap; font-feature-settings: "calt" 1, "zero" 1; }
+    .comp-code { border-top: 1px solid var(--line); padding-top: 27px; font-size: 15px; line-height: 28px; white-space: pre-wrap; font-feature-settings: "calt" 1, "zero" 1; }
 
     /* 3. Zero-Reflow Kinetic Weight Wave */
     .wave-band { border-bottom: 1px solid var(--line); padding: 48px 40px 56px; overflow: hidden; }
@@ -740,9 +740,9 @@
     @media (max-width: 900px) {
       .comp-band, .wave-band, .lig-band, .gray-band { padding: 28px 20px 36px; }
       .comp-sheet { grid-template-columns: 1fr; }
-      .comp-rail { border-right: none; border-bottom: 1px solid var(--line); padding: 20px; }
-      .comp-body { padding: 20px; }
-      .comp-h2 { font-size: 26px; line-height: 32px; }
+      .comp-rail { border-right: none; border-bottom: 1px solid var(--line); padding: 28px 20px 27px; }
+      .comp-body { padding: 28px 20px; }
+      .comp-h2 { font-size: 24px; line-height: 28px; transform: translateY(-2px); }
       .lig-stage { grid-template-columns: 1fr; gap: 12px; }
       .gray-grid { grid-template-columns: 1fr; gap: 24px; }
     }
@@ -826,8 +826,8 @@
         </div>
         <div id="sigGlyph" class="sig-glyph mono">#</div>
         <div style="display:flex; justify-content:space-between; font-family:'Neue Hash Mono',monospace; font-size:12px; color:var(--muted); border-top:1px solid var(--line); padding-top:14px;">
-          <span>SWISS SQUIRCLE</span>
-          <span>SOFT CUT</span>
+          <span>NEUE HASH</span>
+          <span>560 UPM</span>
         </div>
       </aside>
     </section>
@@ -855,8 +855,8 @@
           <span class="ledger-val">18</span>
         </div>
         <div class="ledger-row">
-          <span class="ledger-key"><svg class="ledger-icon" viewBox="0 0 16 16"><path d="M3 13V5a2 2 0 0 1 2-2h8"/><circle cx="5" cy="5" r="1.5"/></svg>Micro-Fillet</span>
-          <span class="ledger-val">3.8 UPM</span>
+          <span class="ledger-key"><svg class="ledger-icon" viewBox="0 0 16 16"><line x1="2" y1="4" x2="14" y2="4"/><line x1="2" y1="12" x2="14" y2="12"/><line x1="8" y1="4" x2="8" y2="12"/></svg>Line Box</span>
+          <span class="ledger-val">940 / -260</span>
         </div>
         <div class="ledger-row">
           <span class="ledger-key"><svg class="ledger-icon" viewBox="0 0 16 16"><rect x="3" y="2" width="10" height="12" stroke-dasharray="2 2"/><line x1="3" y1="11" x2="13" y2="11"/></svg>Mono Cell</span>
@@ -883,7 +883,7 @@
         <aside class="comp-rail">
           <div>
             <div id="compPixel" class="comp-badge pixel">LIVE #04</div>
-            <div class="comp-nav sans" style="margin-top:16px;">
+            <div class="comp-nav sans">
               <span class="on">01 · Overview</span>
               <span>02 · Contours</span>
               <span>03 · Ligatures</span>
@@ -1017,15 +1017,15 @@
         <div>
           <div class="gray-row"><span class="gray-sz">24px</span><div class="gray-sample mono" style="font-size:24px;">fn hash(v: u64) -&gt; u32 { v != 0 }</div></div>
           <div class="gray-row"><span class="gray-sz">18px</span><div class="gray-sample mono" style="font-size:18px;">const delta = a.len() !== b.len() ? 0 : iou;</div></div>
-          <div class="gray-row"><span class="gray-sz">14px</span><div class="gray-sample mono" style="font-size:14px;">let contours = bezier::fillet_poly(&amp;pts, 3.8, false); // I1l 0O8</div></div>
-          <div class="gray-row"><span class="gray-sz">12px</span><div class="gray-sample mono" style="font-size:12px;">pub fn contour_to_tt_points(c: &amp;Contour) -&gt; Vec&lt;(i16, i16, bool)&gt; { /* 560 UPM */ }</div></div>
+          <div class="gray-row"><span class="gray-sz">14px</span><div class="gray-sample mono" style="font-size:14px;">let digest = stream.fold(0u64, |acc, x| acc ^ x); // I1l 0O8</div></div>
+          <div class="gray-row"><span class="gray-sz">12px</span><div class="gray-sample mono" style="font-size:12px;">pub fn parse_frame(buf: &amp;[u8]) -&gt; Result&lt;Frame, Error&gt; { Ok(buf.into()) }</div></div>
           <div class="gray-row"><span class="gray-sz">10px</span><div class="gray-sample mono" style="font-size:10px;">0123456789 ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz != !== === =&gt; |-&gt; ::</div></div>
         </div>
         <div>
           <div class="gray-row"><span class="gray-sz">24px</span><div class="gray-sample serif" style="font-size:24px;">Optical evenness across four voices.</div></div>
           <div class="gray-row"><span class="gray-sz">18px</span><div class="gray-sample sans" style="font-size:18px;">One shared vertical rhythm locks prose, UI chrome, and terminal output together.</div></div>
           <div class="gray-row"><span class="gray-sz">14px</span><div class="gray-sample serif" style="font-size:14px;">When you squint at a well-set page of Helvetica, no single letter jumps out of the paragraph. Drag the blur slider above to test the optical gray.</div></div>
-          <div class="gray-row"><span class="gray-sz">12px</span><div class="gray-sample sans" style="font-size:12px;">Single-contour cubic Bezier outlines compiled in pure Rust with 3.8 UPM micro-fillets and deterministic variable point topology across all masters.</div></div>
+          <div class="gray-row"><span class="gray-sz">12px</span><div class="gray-sample sans" style="font-size:12px;">Variable weight from 300 to 700 across Mono, Sans, and Serif, paired with a four-stop geometric Pixel voice sharing the same baseline metrics.</div></div>
           <div class="gray-row"><span class="gray-sz">10px</span><div class="gray-sample mono" style="font-size:10px;">CAP 720 · XH 528 · BASE 0 · DESC -210 · LINE 940/-260 · WGHT 300..700 · ELSH 0..100</div></div>
         </div>
       </div>
@@ -1475,9 +1475,15 @@
     });
     document.querySelectorAll(".ref-btn").forEach(b => {
       b.addEventListener("click", () => {
-        state.refFont = b.dataset.ref;
+        const target = b.dataset.ref;
+        state.refFont = target;
         document.querySelectorAll(".ref-btn").forEach(x => x.classList.toggle("active", x.dataset.ref === state.refFont));
         drawDiff();
+        if (document.fonts && document.fonts.load) {
+          document.fonts.load(`${state.wght} 96px "${target}"`).then(() => {
+            if (state.refFont === target) drawDiff();
+          });
+        }
       });
     });
     document.querySelectorAll(".gchip").forEach(b => b.addEventListener("click", () => selectGlyph(b.dataset.g)));
