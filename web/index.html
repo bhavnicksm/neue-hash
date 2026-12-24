@@ -236,6 +236,8 @@
       line-height: 1.02;
       white-space: nowrap;
       overflow-x: auto;
+      padding-bottom: 0.2em;
+      margin-bottom: -0.2em;
       scrollbar-width: none;
       outline: none;
       caret-color: var(--accent);
@@ -942,7 +944,7 @@
       <div class="code-bar">
         <div class="code-toggles">
           <button id="caltToggle" class="toggle-btn on">calt: on</button>
-          <button id="zeroToggle" class="toggle-btn on">zero: dot</button>
+          <button id="zeroToggle" class="toggle-btn on">zero: slash</button>
           <span>I1l · 0O8 · g a y</span>
         </div>
         <span id="caltBadge" class="accent">● LIGATURES ACTIVE</span>
@@ -1261,7 +1263,7 @@
       const zBtn = document.getElementById("zeroToggle");
       cBtn.textContent = `calt: ${state.calt ? "on" : "off"}`;
       cBtn.classList.toggle("on", state.calt);
-      zBtn.textContent = `zero: ${state.zero ? "dot" : "plain"}`;
+      zBtn.textContent = `zero: ${state.zero ? "slash" : "dot"}`;
       zBtn.classList.toggle("on", state.zero);
       document.getElementById("caltBadge").textContent = state.calt ? "● LIGATURES ACTIVE" : "○ LIGATURES OFF";
     }
