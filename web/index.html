@@ -10,25 +10,25 @@
   <style>
     @font-face {
       font-family: "Neue Hash Mono";
-      src: url("/fonts/NeueHash-Mono[wght].ttf?v=10") format("truetype");
+      src: url("/fonts/NeueHash-Mono[wght].ttf?v=11") format("truetype");
       font-weight: 300 700;
       font-display: swap;
     }
     @font-face {
       font-family: "Neue Hash Sans";
-      src: url("/fonts/NeueHash-Sans[wght].ttf?v=10") format("truetype");
+      src: url("/fonts/NeueHash-Sans[wght].ttf?v=11") format("truetype");
       font-weight: 300 700;
       font-display: swap;
     }
     @font-face {
       font-family: "Neue Hash Serif";
-      src: url("/fonts/NeueHash-Serif[wght].ttf?v=10") format("truetype");
+      src: url("/fonts/NeueHash-Serif[wght].ttf?v=11") format("truetype");
       font-weight: 300 700;
       font-display: swap;
     }
     @font-face {
       font-family: "Neue Hash Pixel";
-      src: url("/fonts/NeueHash-Pixel[ELSH].ttf?v=10") format("truetype");
+      src: url("/fonts/NeueHash-Pixel[ELSH].ttf?v=11") format("truetype");
       font-weight: 400;
       font-display: swap;
     }
@@ -406,6 +406,21 @@
       line-height: 0.95;
       font-family: "Neue Hash Mono", monospace;
     }
+    .xray { width: 100%; aspect-ratio: 660 / 1070; flex-shrink: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: block; }
+    .xray[hidden], .xray-controls[hidden] { display: none; }
+    .xray .guide { stroke: var(--line-strong); stroke-width: 1; vector-effect: non-scaling-stroke; }
+    .xray .guide-tag { fill: var(--muted); font-family: "Neue Hash Mono", monospace; font-size: 22px; }
+    .xray .shape { fill: var(--fg); fill-opacity: 0.1; stroke: var(--fg); stroke-width: 1.4; vector-effect: non-scaling-stroke; }
+    .xray.no-fill .shape { fill-opacity: 0; }
+    .xray .comb { stroke: var(--accent); stroke-opacity: 0.55; stroke-width: 1; vector-effect: non-scaling-stroke; }
+    .xray .pt { fill: var(--fg); }
+    .xray .off { fill: var(--bg); stroke: var(--fg); stroke-width: 1; vector-effect: non-scaling-stroke; }
+    .xray .handle { stroke: var(--muted); stroke-width: 1; vector-effect: non-scaling-stroke; }
+    .xray.no-points .pts, .xray.no-comb .comb { display: none; }
+    .xray-controls { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-family: "Neue Hash Mono", monospace; font-size: 13px; }
+    .xray-group { display: flex; gap: 6px; }
+    .xray-controls .toggle-btn { border: 1px solid var(--line-strong); padding: 4px 9px; color: var(--muted); }
+    .xray-controls .toggle-btn.on { color: var(--fg); border-color: var(--fg); }
     .inspector-grid {
       padding: 44px 56px;
       display: grid;
@@ -982,6 +997,15 @@
           <span>560 UPM</span>
         </div>
         <div id="inspectorGlyph" class="inspector-glyph">g</div>
+        <svg id="xraySvg" class="xray" viewBox="-50 -800 660 1070" role="img" aria-label="Glyph outline" hidden></svg>
+        <div id="xrayControls" class="xray-controls" hidden>
+          <span class="xray-group" id="xrayWeights"></span>
+          <span class="xray-group">
+            <button class="toggle-btn on" data-layer="fill">fill</button>
+            <button class="toggle-btn on" data-layer="points">points</button>
+            <button class="toggle-btn on" data-layer="comb">curvature</button>
+          </span>
+        </div>
         <div style="display:flex; justify-content:space-between; font-family:'Neue Hash Mono',monospace; font-size:13px;">
           <span class="muted">720 / 528 / 0 / -210</span>
           <button id="inspectorToCompare" class="accent">Diff in /compare -&gt;</button>
@@ -1219,7 +1243,7 @@
       rt.classList.toggle("muted", !isCompare);
       if (push) {
         const target = isCompare ? "/compare" : "/";
-        if (window.location.pathname !== target) history.pushState({}, "", target);
+        if (window.location.pathname !== target) { history.pushState({}, "", target); window.scrollTo(0, 0); }
       }
       if (isCompare) {
         requestAnimationFrame(drawDiff);
@@ -1291,10 +1315,81 @@
       matrixEl.appendChild(b);
     });
 
+    // Outline view: merged contour, control points and curvature comb per glyph
+    const xray = { data: null, wght: "400" };
+    function drawXray() {
+      const svg = document.getElementById("xraySvg");
+      const g = xray.data && xray.data.glyphs[state.glyph];
+      const text = document.getElementById("inspectorGlyph");
+      svg.toggleAttribute("hidden", !g); document.getElementById("xrayControls").hidden = !g; text.hidden = !!g;
+      if (!g) return;
+      const f = n => +n.toFixed(2);
+      let d = "", comb = "", pts = "", handles = "";
+      for (const c of g[xray.wght]) {
+        let p0 = [c[0], c[1]], i = 2;
+        d += `M${p0[0]} ${-p0[1]}`;
+        while (i < c.length) {
+          const n = c[i++], P = [p0];
+          for (let j = 0; j < n; j++, i += 2) P.push([c[i], c[i + 1]]);
+          d += "LQC"[n - 1] + P.slice(1).map(q => `${q[0]} ${-q[1]}`).join(" ");
+          pts += `<circle class="pt" cx="${p0[0]}" cy="${-p0[1]}" r="3.2"/>`;
+          if (n > 1) {
+            P.slice(1, -1).forEach(q => { pts += `<circle class="off" cx="${q[0]}" cy="${-q[1]}" r="2.6"/>`; });
+            handles += `M${P[0][0]} ${-P[0][1]}L${P[1][0]} ${-P[1][1]}M${P[n][0]} ${-P[n][1]}L${P[n - 1][0]} ${-P[n - 1][1]}`;
+            for (let k = 0; k <= 10; k++) {
+              const t = k / 10, u = 1 - t;
+              let x, y, dx, dy, ddx, ddy;
+              if (n === 2) {
+                x = u * u * P[0][0] + 2 * u * t * P[1][0] + t * t * P[2][0]; y = u * u * P[0][1] + 2 * u * t * P[1][1] + t * t * P[2][1];
+                dx = 2 * (u * (P[1][0] - P[0][0]) + t * (P[2][0] - P[1][0])); dy = 2 * (u * (P[1][1] - P[0][1]) + t * (P[2][1] - P[1][1]));
+                ddx = 2 * (P[2][0] - 2 * P[1][0] + P[0][0]); ddy = 2 * (P[2][1] - 2 * P[1][1] + P[0][1]);
+              } else {
+                const a = [0, 1, 2].map(m => [P[m + 1][0] - P[m][0], P[m + 1][1] - P[m][1]]);
+                x = u * u * u * P[0][0] + 3 * u * u * t * P[1][0] + 3 * u * t * t * P[2][0] + t * t * t * P[3][0];
+                y = u * u * u * P[0][1] + 3 * u * u * t * P[1][1] + 3 * u * t * t * P[2][1] + t * t * t * P[3][1];
+                dx = 3 * (u * u * a[0][0] + 2 * u * t * a[1][0] + t * t * a[2][0]); dy = 3 * (u * u * a[0][1] + 2 * u * t * a[1][1] + t * t * a[2][1]);
+                ddx = 6 * (u * (a[1][0] - a[0][0]) + t * (a[2][0] - a[1][0])); ddy = 6 * (u * (a[1][1] - a[0][1]) + t * (a[2][1] - a[1][1]));
+              }
+              const l = Math.hypot(dx, dy);
+              if (l < 1e-6) continue;
+              const L = Math.max(-48, Math.min(48, (dx * ddy - dy * ddx) / (l * l * l) * 3600));
+              comb += `M${f(x)} ${f(-y)}L${f(x + dy / l * L)} ${f(-(y - dx / l * L))}`;
+            }
+          }
+          p0 = P[n];
+        }
+        d += "Z";
+      }
+      const guides = [["cap", 720], ["x", 528], ["base", 0], ["desc", -210]].map(([t, y]) =>
+        `<line class="guide" x1="-50" x2="610" y1="${-y}" y2="${-y}"/><text class="guide-tag" x="-46" y="${-y - 8}">${t}</text>`).join("");
+      svg.innerHTML = `${guides}<path class="comb" fill="none" d="${comb}"/><path class="shape" d="${d}"/><g class="pts"><path class="handle" fill="none" d="${handles}"/>${pts}</g>`;
+    }
+    fetch("/fonts/xray.json?v=11").then(r => r.json()).then(data => {
+      xray.data = data;
+      const wEl = document.getElementById("xrayWeights");
+      data.weights.forEach(w => {
+        const b = document.createElement("button");
+        b.className = "toggle-btn" + (String(w) === xray.wght ? " on" : "");
+        b.textContent = w;
+        b.addEventListener("click", () => {
+          xray.wght = String(w);
+          wEl.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+          drawXray();
+        });
+        wEl.appendChild(b);
+      });
+      document.querySelectorAll("#xrayControls [data-layer]").forEach(b => b.addEventListener("click", () => {
+        b.classList.toggle("on");
+        document.getElementById("xraySvg").classList.toggle("no-" + b.dataset.layer, !b.classList.contains("on"));
+      }));
+      drawXray();
+    }).catch(() => {});
+
     function selectGlyph(ch) {
       state.glyph = ch;
       const cp = ch.codePointAt(0).toString(16).toUpperCase().padStart(4, "0");
       document.getElementById("inspectorGlyph").textContent = ch;
+      drawXray();
       document.getElementById("inspectorCode").textContent = `U+${cp} · GLYPH "${ch}"`;
       document.querySelectorAll(".glyph-cell").forEach(el => {
         el.classList.toggle("active", el.textContent === ch);
@@ -1312,6 +1407,17 @@
     function drawDiff() {
       const canvas = document.getElementById("diffCanvas");
       if (!canvas) return;
+      // Canvas text does not wait for webfonts: load any missing face, then redraw once.
+      if (document.fonts && document.fonts.check) {
+        const specs = ["Neue Hash Mono", state.refFont].map(f => `${state.wght} 96px "${f}"`);
+        if (!specs.every(sp => document.fonts.check(sp, state.glyph))) {
+          const key = specs.join("|") + state.glyph;
+          if (drawDiff.pending !== key) {
+            drawDiff.pending = key;
+            Promise.all(specs.map(sp => document.fonts.load(sp, state.glyph))).then(drawDiff, () => {});
+          }
+        }
+      }
       const ctx = canvas.getContext("2d");
       const W = canvas.width, H = canvas.height;
       const isDark = state.theme === "dark";
