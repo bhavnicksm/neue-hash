@@ -383,33 +383,33 @@ def build_master_glyphs(v, h):
         rect(lxL + 40, XH - h, lxR - 30, XH),
     ))
 
-    # g (double-story g — smooth connected ear + tangential link into lower loop)
-    g_top_y0 = XH * 0.38
-    g_bot_y1 = XH * 0.13
-    g_bw_v, g_bw_h = v * 0.85, h * 0.85
-    g_ear_y = XH + OV * 0.35 - g_bw_h * 0.45
+    # g (double-story g — poised IBM Plex proportions, full x-height bowl + airy lower loop)
+    g_top_y0 = XH * 0.34
+    g_bot_y1 = XH * 0.17
+    g_bw_v, g_bw_h = v * 0.88, h * 0.86
+    g_ear_y = XH + OV * 0.55 - g_bw_h * 0.48
     put('g', U(
-        # Upper Swiss squircle bowl
-        ring(lxL + 26, g_top_y0, lxR - 38, XH + OV * 0.7, g_bw_v, g_bw_h, k=K_SWISS),
-        # Smooth connected ear emerging from upper-right shoulder of bowl
+        # Upper Swiss squircle bowl (full x-height + overshoot, poised vertical ratio)
+        ring(lxL + 34, g_top_y0, lxR - 46, XH + OV, g_bw_v, g_bw_h, k=K_SWISS),
+        # Smooth connected ear emerging cleanly from upper-right shoulder of bowl
         cubic_stroke(
             [
-                (lxR - 118, g_ear_y - 16, 0.88, 0.47),
-                (lxR - 62, g_ear_y + 4, 1, 0),
-                (lxR - 4, g_ear_y + 4, 1, 0),
+                (lxR - 118, g_ear_y - 12, 0.90, 0.43),
+                (lxR - 64, g_ear_y + 3, 1, 0),
+                (lxR - 8, g_ear_y + 3, 1, 0),
             ],
-            g_bw_v * 0.92, g_bw_h * 0.92, k=K_SWISS,
+            g_bw_v * 0.90, g_bw_h * 0.90, k=K_SWISS,
         ),
-        # Lower wide squircle loop
-        ring(lxL + 6, DESC - OV * 0.4, lxR - 6, g_bot_y1, g_bw_v, g_bw_h, k=K_SWISS),
-        # Smooth tangential link from bottom-left of upper bowl into top of lower loop
+        # Lower airy squircle loop (balanced height, tight natural waist)
+        ring(lxL + 14, DESC - OV * 0.7, lxR - 14, g_bot_y1, g_bw_v, g_bw_h, k=K_SWISS),
+        # Seamless tangential link from bottom-left of upper bowl into top of lower loop
         cubic_stroke(
             [
-                (lxL + 104, g_top_y0 + g_bw_h * 0.48, -0.88, -0.47),
-                (lxL + 36, (g_top_y0 + g_bot_y1) * 0.50, 0, -1),
-                (cx + 8, g_bot_y1 - g_bw_h * 0.43, 1, 0),
+                (lxL + 116, g_top_y0 + g_bw_h * 0.46, -0.88, -0.47),
+                (lxL + 44, (g_top_y0 + g_bot_y1) * 0.50, 0, -1),
+                (cx + 12, g_bot_y1 - g_bw_h * 0.46, 1, 0),
             ],
-            g_bw_v * 0.92, g_bw_h * 0.92, k=K_SWISS,
+            g_bw_v * 0.90, g_bw_h * 0.90, k=K_SWISS, rounded=False,
         ),
     ))
 
