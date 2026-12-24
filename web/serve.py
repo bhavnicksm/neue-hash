@@ -11,7 +11,7 @@ class NeueHashHandler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=ROOT, **kwargs)
 
-    def do_GET(self):
+    def send_head(self):
         path = urlsplit(self.path).path
         if path in ("/", "/compare", "/compare/"):
             self.path = "/web/index.html"
@@ -19,7 +19,7 @@ class NeueHashHandler(http.server.SimpleHTTPRequestHandler):
             pass
         elif not os.path.exists(os.path.join(ROOT, path.lstrip("/"))):
             self.path = "/web/index.html"
-        return super().do_GET()
+        return super().send_head()
 
     def end_headers(self):
         self.send_header("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0")
