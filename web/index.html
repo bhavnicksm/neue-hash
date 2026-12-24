@@ -10,25 +10,25 @@
   <style>
     @font-face {
       font-family: "Neue Hash Mono";
-      src: url("/fonts/NeueHash-Mono[wght].ttf?v=11") format("truetype");
+      src: url("/fonts/NeueHash-Mono[wght].ttf?v=12") format("truetype");
       font-weight: 300 700;
       font-display: swap;
     }
     @font-face {
       font-family: "Neue Hash Sans";
-      src: url("/fonts/NeueHash-Sans[wght].ttf?v=11") format("truetype");
+      src: url("/fonts/NeueHash-Sans[wght].ttf?v=12") format("truetype");
       font-weight: 300 700;
       font-display: swap;
     }
     @font-face {
       font-family: "Neue Hash Serif";
-      src: url("/fonts/NeueHash-Serif[wght].ttf?v=11") format("truetype");
+      src: url("/fonts/NeueHash-Serif[wght].ttf?v=12") format("truetype");
       font-weight: 300 700;
       font-display: swap;
     }
     @font-face {
       font-family: "Neue Hash Pixel";
-      src: url("/fonts/NeueHash-Pixel[ELSH].ttf?v=11") format("truetype");
+      src: url("/fonts/NeueHash-Pixel[ELSH].ttf?v=12") format("truetype");
       font-weight: 400;
       font-display: swap;
     }
@@ -1364,7 +1364,7 @@
         `<line class="guide" x1="-50" x2="610" y1="${-y}" y2="${-y}"/><text class="guide-tag" x="-46" y="${-y - 8}">${t}</text>`).join("");
       svg.innerHTML = `${guides}<path class="comb" fill="none" d="${comb}"/><path class="shape" d="${d}"/><g class="pts"><path class="handle" fill="none" d="${handles}"/>${pts}</g>`;
     }
-    fetch("/fonts/xray.json?v=11").then(r => r.json()).then(data => {
+    fetch("/fonts/xray.json?v=12").then(r => r.json()).then(data => {
       xray.data = data;
       const wEl = document.getElementById("xrayWeights");
       data.weights.forEach(w => {
