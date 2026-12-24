@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neue Hash — Parametric Swiss Variable Typeface</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300..700&family=Fragment+Mono&family=Geist+Mono:wght@300..700&family=IBM+Plex+Mono:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300..700&display=swap" rel="stylesheet" />
+  <style>
+    @font-face {
+      font-family: "Neue Hash Mono";
+      src: url("/fonts/NeueHash-Mono[wght].woff2") format("woff2");
+      font-weight: 300 700;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Neue Hash Sans";
+      src: url("/fonts/NeueHash-Sans[wght].woff2") format("woff2");
+      font-weight: 300 700;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Neue Hash Serif";
+      src: url("/fonts/NeueHash-Serif[wght].woff2") format("woff2");
+      font-weight: 300 700;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Neue Hash Pixel";
+      src: url("/fonts/NeueHash-Pixel[ELSH].woff2") format("woff2");
+      font-weight: 400;
+      font-display: swap;
+    }
+
+    :root {
+      --bg: #000000;
+      --fg: #FFFFFF;
+      --muted: #A3A3A3;
+      --subtle: #D4D4D4;
+      --line: #222222;
+      --line-strong: #2E2E2E;
+      --accent: #FF2E2E;
+      --inv-bg: #FFFFFF;
+      --inv-fg: #000000;
+      --ref-code: #C4C4C4;
+      --ref-kw: #737373;
+    }
+    html[data-theme="light"] {
+      --bg: #FFFFFF;
+      --fg: #000000;
+      --muted: #525252;
+      --subtle: #404040;
+      --line: #E5E5E5;
+      --line-strong: #D4D4D4;
+      --accent: #E11D1D;
+      --inv-bg: #000000;
+      --inv-fg: #FFFFFF;
+      --ref-code: #404040;
+      --ref-kw: #8C8C8C;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: "Neue Hash Sans", -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    button, input {
+      font: inherit;
+      color: inherit;
+      background: transparent;
+      border: none;
+      outline: none;
+    }
+    button { cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+
+    .mono { font-family: "Neue Hash Mono", monospace; }
+    .sans { font-family: "Neue Hash Sans", sans-serif; }
+    .serif { font-family: "Neue Hash Serif", serif; }
+    .pixel { font-family: "Neue Hash Pixel", monospace; }
+    .accent { color: var(--accent); }
+    .muted { color: var(--muted); }
+
+    /* Top Architectural Ledger Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+      height: 68px;
+      padding: 0 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: "Neue Hash Mono", monospace;
+      font-size: 13px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      letter-spacing: 0.04em;
+    }
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      background: var(--inv-bg);
+      color: var(--inv-fg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 36px;
+      height: 100%;
+    }
+    .nav-tab {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      color: var(--muted);
+      border-bottom: 2px solid transparent;
+      transition: color 120ms ease;
+    }
+    .nav-tab:hover { color: var(--fg); }
+    .nav-tab.active {
+      color: var(--fg);
+      border-bottom-color: var(--accent);
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    .btn-outline {
+      padding: 8px 18px;
+      border: 1px solid var(--fg);
+      color: var(--fg);
+      font-size: 13px;
+      transition: background 120ms ease, color 120ms ease;
+    }
+    .btn-outline:hover {
+      background: var(--inv-bg);
+      color: var(--inv-fg);
+    }
+
+    /* Mobile Secondary Voice Strip */
+    .mobile-strip {
+      display: none;
+      height: 44px;
+      padding: 0 20px;
+      border-bottom: 1px solid var(--line);
+      align-items: center;
+      justify-content: space-between;
+      font-family: "Neue Hash Mono", monospace;
+      font-size: 13px;
+    }
+
+    /* Hero Split */
+    .hero {
+      display: grid;
+      grid-template-columns: 3.3fr 1fr;
+      border-bottom: 1px solid var(--line);
+    }
+    .hero-main {
+      border-right: 1px solid var(--line);
+      padding: 44px 0 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+    }
+    .hero-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 56px 28px;
+      font-family: "Neue Hash Mono", monospace;
+      font-size: 13px;
+      color: var(--muted);
+      gap: 16px;
+    }
+    .metric-stage {
+      position: relative;
+      padding: 26px 56px 22px;
+      overflow: hidden;
+    }
+    .metric-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: flex-end;
+      padding: 0 56px;
+      pointer-events: none;
+    }
+    .metric-line.strong { border-top-color: var(--line-strong); }
+    .metric-tag {
+      font-family: "Neue Hash Mono", monospace;
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--bg);
+      padding: 0 6px;
+      margin-top: -9px;
+    }
+    .metric-line.strong .metric-tag { color: var(--fg); }
+    .hero-input {
+      position: relative;
+      z-index: 2;
+      font-size: clamp(54px, 11vw, 168px);
+      font-weight: 400;
+      letter-spacing: -0.045em;
+      line-height: 1.02;
+      white-space: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      outline: none;
+      caret-color: var(--accent);
+    }
+    .hero-input::-webkit-scrollbar { display: none; }
+    .hero-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 28px 56px 0;
+      font-family: "Neue Hash Mono", monospace;
+      font-size: 13px;
+      color: var(--muted);
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .slider-inline {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 140px;
+      height: 1px;
+      background: var(--line-strong);
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 10px;
+      height: 10px;
+      background: var(--accent);
+      border-radius: 0;
+    }
+
+    .hero-sig {
+      padding: 44px 36px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+    .sig-glyph {
+      font-size: 220px;
+      line-height: 0.9;
+      text-align: center;
+      user-select: none;
+    }
+
+    /* Editorial + Ledger */
+    .editorial {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 96px;
+      padding: 64px 56px;
+      border-bottom: 1px solid var(--line);
+    }
+    .editorial-lead {
+      font-size: 28px;
+      line-height: 1.35;
+      letter-spacing: -0.02em;
+      font-weight: 400;
+      margin-bottom: 20px;
+    }
+    .editorial-body {
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--muted);
+    }
+    .ledger {
+      display: flex;
+      flex-direction: column;
+      font-family: "Neue Hash Mono", monospace;
+      font-size: 15px;
+    }
+    .ledger-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .ledger-row:first-child { padding-top: 0; }
+    .ledger-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+    /* Stacked Monumental Voices */
+    .voices { border-bottom: 1px solid var(--line); }
+    .voice-row {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 26px 56px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      transition: background 120ms ease;
+    }
+    .voice-row:last-child { border-bottom: none; }
+    .voice-row:hover { background: rgba(128, 128, 128, 0.06); }
+    .voice-name {
+      font-size: clamp(34px, 6.2vw, 94px);
+      line-height: 1.02;
+      letter-spacing: -0.035em;
+    }
+    .voice-meta {
+      font-family: "Neue Hash Mono", monospace;
+      font-size: 13px;
+      color: var(--muted);
+      white-space: nowrap;
+      margin-left: 20px;
+    }
+
+    /* Full-Bleed Oversized Monochrome Code Band */
+    .code-band {
+      padding: 56px 0 52px 56px;
+      border-bottom: 1px solid var(--line);
+      overflow: hidden;
+    }
+    .code-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-right: 56px;
+      margin-bottom: 24px;
+      font-family: "Neue Hash Mono", monospace;
+      font-size: 13px;
+      color: var(--muted);
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .code-toggles { display: flex; gap: 22px; flex-wrap: wrap; }
+    .toggle-btn { color: var(--muted); }
+    .toggle-btn.on { color: var(--fg); }
+    .code-specimen {
+      font-family: "Neue Hash Mono", monospace;
+      font-size: clamp(18px, 2.6vw, 36px);
+      line-height: 1.38;
+      letter-spacing: -0.02em;
+      white-space: pre;
+      overflow-x: auto;
+      padding-right: 56px;
+      outline: none;
+    }
+
+    /* Asymmetric Split Glyph Inspector */
+    .inspector {
+      display: grid;
+      grid-template-columns: 500px 1fr;
+      border-bottom: 1px solid var(--line);
+    }
+    .inspector-stage {
+      border-right: 1px solid var(--line);
+      padding: 44px 56px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .inspector-glyph {
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      padding: 20px 0 42px;
+      text-align: center;
+      font-size: 220px;
+      line-height: 0.95;
+      font-family: "Neue Hash Mono", monospace;
+    }
+    .inspector-grid {
+      padding: 44px 56px;
+      display: grid;
+      grid-template-columns: repeat(13, minmax(0, 1fr));
+      gap: 8px 4px;
+      align-content: center;
+      font-family: "Neue Hash Mono", monospace;
+      font-size: 26px;
+    }
+    .glyph-cell {
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--subtle);
+      transition: color 100ms ease, border-color 100ms ease;
+      border: 1px solid transparent;
+    }
+    .glyph-cell:hover { color: var(--fg); border-color: var(--line-strong); }
+    .glyph-cell.active { color: var(--accent); border-color: var(--accent); font-weight: 700; }
+
+    /* Pixel ELSH Band */
+    .pixel-band {
+      padding: 52px 56px 36px;
+    }
+    .pixel-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 32px;
+      margin-bottom: 36px;
+      flex-wrap: wrap;
+    }
+    .pixel-specimen {
+      font-family: "Neue Hash Pixel", monospace;
+      font-size: clamp(32px, 5.2vw, 76px);
+      line-height: 0.98;
+      letter-spacing: 0.01em;
+    }
+    .elsh-stops {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+    }
+    .elsh-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      font-family: "Neue Hash Mono", monospace;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .elsh-btn.active { color: var(--accent); }
+    .elsh-shape { width: 24px; height: 24px; background: var(--fg); }
+    .elsh-shape.circle { border-radius: 999px; }
+    .elsh-shape.grid {
+      background: transparent;
+      border: 2px solid var(--fg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .elsh-shape.grid::after {
+      content: "";
+      width: 10px;
+      height: 10px;
+      background: var(--fg);
+    }
+    .elsh-shape.diamond {
+      width: 18px;
+      height: 18px;
+      transform: rotate(45deg);
+      margin: 3px;
+    }
+
+    /* Footer */
+    .footer {
+      border-top: 1px solid var(--line);
+      padding: 24px 56px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: "Neue Hash Mono", monospace;
+      font-size: 13px;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .footer-links { display: flex; gap: 24px; flex-wrap: wrap; }
+    .footer-links a:hover { color: var(--accent); }
+
+    /* /compare View */
+    .view-hidden { display: none !important; }
+    .compare-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 56px;
+      border-bottom: 1px solid var(--line);
+      font-family: "Neue Hash Mono", monospace;
+      font-size: 13px;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .bar-group {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .bar-group::-webkit-scrollbar { display: none; }
+    .ref-btn, .gchip { color: var(--muted); padding-bottom: 2px; border-bottom: 2px solid transparent; white-space: nowrap; }
+    .ref-btn.active { color: var(--fg); border-bottom-color: var(--accent); }
+    .gchip.active { color: var(--accent); font-weight: 700; }
+    .glyph-input {
+      width: 56px;
+      border-bottom: 1px solid var(--line-strong);
+      text-align: center;
+      font-family: "Neue Hash Mono", monospace;
+      font-size: 13px;
+      color: var(--fg);
+      padding: 2px 4px;
+    }
+
+    .compare-main {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      border-bottom: 1px solid var(--line);
+    }
+    .diff-canvas-wrap {
+      border-right: 1px solid var(--line);
+      padding: 28px 56px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    #diffCanvas {
+      width: 100%;
+      height: 520px;
+      display: block;
+    }
+    .compare-side {
+      display: flex;
+      flex-direction: column;
+    }
+    .compare-telemetry {
+      padding: 32px 56px;
+      border-bottom: 1px solid var(--line);
+    }
+    .isolated-pair {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      position: relative;
+      min-height: 280px;
+    }
+    .isolated-cell {
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .isolated-cell:first-child { border-right: 1px solid var(--line); }
+    .isolated-glyph {
+      font-size: 148px;
+      line-height: 1;
+      padding: 16px 0 24px;
+    }
+
+    .code-compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .code-col {
+      padding: 44px 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .code-col:first-child { border-right: 1px solid var(--line); }
+    .code-col pre {
+      font-size: 20px;
+      line-height: 1.62;
+      white-space: pre-wrap;
+      outline: none;
+    }
+
+    /* Download Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(0, 0, 0, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 620px;
+      background: var(--bg);
+      border: 1px solid var(--line-strong);
+      padding: 32px;
+      font-family: "Neue Hash Mono", monospace;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+    .dl-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+    }
+    .css-snippet {
+      margin-top: 20px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--muted);
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    /* Mobile 390px Responsive Craft */
+    @media (max-width: 900px) {
+      .topbar { padding: 0 20px; height: 58px; }
+      .nav-tabs { display: none; }
+      .mobile-strip { display: flex; }
+      .nav-right { gap: 14px; font-size: 12px; }
+      .btn-outline { padding: 5px 10px; font-size: 12px; }
+      .hero { grid-template-columns: 1fr; }
+      .hero-main { border-right: none; padding: 26px 0 22px; }
+      .hero-meta, .hero-controls { padding-left: 20px; padding-right: 20px; font-size: 12px; }
+      .metric-stage { padding: 18px 20px; }
+      .metric-line { padding: 0 20px; }
+      .hero-sig { display: none; }
+      .editorial { grid-template-columns: 1fr; gap: 28px; padding: 28px 20px; }
+      .editorial-lead { font-size: 22px; }
+      .voice-row { padding: 18px 20px; }
+      .voice-meta { font-size: 12px; }
+      .code-band { padding: 28px 0 28px 20px; }
+      .code-bar { padding-right: 20px; font-size: 12px; }
+      .inspector { grid-template-columns: 1fr; }
+      .inspector-stage { border-right: none; border-bottom: 1px solid var(--line); padding: 24px 20px; }
+      .inspector-glyph { font-size: 164px; padding: 14px 0 36px; }
+      .inspector-grid { padding: 24px 20px; font-size: 17px; }
+      .glyph-cell { height: 34px; }
+      .pixel-band { padding: 28px 20px; }
+      .footer { padding: 20px; font-size: 12px; }
+      .compare-bar { padding: 12px 20px; font-size: 12px; }
+      .compare-main { grid-template-columns: 1fr; }
+      .diff-canvas-wrap { border-right: none; border-bottom: 1px solid var(--line); padding: 20px; }
+      #diffCanvas { height: 300px; }
+      .compare-telemetry { padding: 20px; }
+      .isolated-glyph { font-size: 100px; }
+      .code-compare { grid-template-columns: 1fr; }
+      .code-col { padding: 24px 20px; }
+      .code-col:first-child { border-right: none; border-bottom: 1px solid var(--line); }
+      .code-col pre { font-size: 15px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Architectural Top Ledger Bar -->
+  <header class="topbar">
+    <a href="/" class="brand" id="brandLink">
+      <span class="brand-mark">#</span>
+      <span id="brandLabel">NEUE HASH</span>
+    </a>
+
+    <!-- Home Voice Tabs -->
+    <nav class="nav-tabs" id="homeNavTabs">
+      <button class="nav-tab active mono" data-voice="Mono">Mono</button>
+      <button class="nav-tab sans" data-voice="Sans">Sans</button>
+      <button class="nav-tab serif" data-voice="Serif" style="font-size:15px;">Serif</button>
+      <button class="nav-tab pixel" data-voice="Pixel" style="font-size:12px;">Pixel</button>
+    </nav>
+
+    <!-- Compare Mode Tabs -->
+    <nav class="nav-tabs view-hidden" id="compareNavTabs">
+      <button class="nav-tab active" data-mode="overlay">Red Overlay</button>
+      <button class="nav-tab" data-mode="delta">Delta</button>
+      <button class="nav-tab" data-mode="onion">Onion</button>
+    </nav>
+
+    <div class="nav-right">
+      <button id="themeToggle" class="muted">Dark / <span style="color:var(--fg)">Light</span></button>
+      <button id="routeToggle" class="muted">Compare</button>
+      <button id="openDownload" class="btn-outline">Download</button>
+    </div>
+  </header>
+
+  <!-- Mobile Secondary Strip -->
+  <div class="mobile-strip" id="mobileHomeStrip">
+    <button class="nav-tab active mono" data-voice="Mono">Mono</button>
+    <button class="nav-tab sans" data-voice="Sans">Sans</button>
+    <button class="nav-tab serif" data-voice="Serif">Serif</button>
+    <button class="nav-tab pixel" data-voice="Pixel">Pixel</button>
+  </div>
+  <div class="mobile-strip view-hidden" id="mobileCompareStrip">
+    <button class="nav-tab active" data-mode="overlay">Red Overlay</button>
+    <button class="nav-tab" data-mode="delta">Delta</button>
+    <button class="nav-tab" data-mode="onion">Onion</button>
+  </div>
+
+  <!-- ===================== HOME VIEW ===================== -->
+  <main id="homeView">
+    <section class="hero">
+      <div class="hero-main">
+        <div class="hero-meta">
+          <span>+ 560 UPM BALANCED CELL</span>
+          <span>+ WGHT 300–700 · ELSH 0–100 · SIL OFL</span>
+        </div>
+
+        <div class="metric-stage">
+          <div class="metric-line strong" style="top:16%; justify-content:space-between;">
+            <span class="accent" style="margin-top:-9px; font-size:12px;">●</span>
+            <span class="metric-tag">720</span>
+          </div>
+          <div class="metric-line" style="top:34%;"><span class="metric-tag">528</span></div>
+          <div class="metric-line strong" style="top:77%;"><span class="metric-tag">0</span></div>
+          <div class="metric-line" style="top:93%;"><span class="metric-tag">-210</span></div>
+          <div id="heroSpecimen" class="hero-input mono" contenteditable="true" spellcheck="false">Neue Hash.</div>
+        </div>
+
+        <div class="hero-controls">
+          <div class="slider-inline">
+            <span id="axisLabel">wght 400</span>
+            <input id="heroSlider" type="range" min="300" max="700" value="400" />
+          </div>
+          <button class="accent" id="heroToCompare">Open /compare -&gt;</button>
+        </div>
+      </div>
+
+      <aside class="hero-sig">
+        <div style="display:flex; justify-content:space-between; font-family:'Neue Hash Mono',monospace; font-size:12px;">
+          <span class="muted">U+0023</span>
+          <span class="accent">SIGNATURE</span>
+        </div>
+        <div id="sigGlyph" class="sig-glyph mono">#</div>
+        <div style="display:flex; justify-content:space-between; font-family:'Neue Hash Mono',monospace; font-size:12px; color:var(--muted); border-top:1px solid var(--line); padding-top:14px;">
+          <span>SWISS SQUIRCLE</span>
+          <span>SOFT CUT</span>
+        </div>
+      </aside>
+    </section>
+
+    <section class="editorial">
+      <div>
+        <h1 class="editorial-lead">A single parametric skeleton compiled into four distinct voices. Swiss squircle tension, soft terminals, full IDE ligatures, and one vertical grid across code, interface, prose, and pixel.</h1>
+        <p class="editorial-body">Engineered in pure Python with continuous weight (300–700) and element-shape (ELSH 0–100) interpolation. Dotted zero, flat-base lowercase l, and smooth double-story a &amp; g keep dense code effortless at 12px.</p>
+      </div>
+      <div class="ledger">
+        <div class="ledger-row"><span class="muted">Voices</span><span>4</span></div>
+        <div class="ledger-row"><span class="muted">Glyphs</span><span>405</span></div>
+        <div class="ledger-row"><span class="muted">Ligatures</span><span>18</span></div>
+        <div class="ledger-row"><span class="muted">Mono Cell</span><span>560 UPM</span></div>
+        <div class="ledger-row"><span class="muted">Variable Axes</span><span>wght · ELSH</span></div>
+      </div>
+    </section>
+
+    <section class="voices">
+      <button class="voice-row" data-voice="Mono">
+        <span class="voice-name mono">Neue Hash Mono</span>
+        <span class="voice-meta accent">● 560 UPM · 18 calt</span>
+      </button>
+      <button class="voice-row" data-voice="Sans">
+        <span class="voice-name sans">Neue Hash Sans</span>
+        <span class="voice-meta">Proportional UI · wght 300–700</span>
+      </button>
+      <button class="voice-row" data-voice="Serif">
+        <span class="voice-name serif">Neue Hash Serif</span>
+        <span class="voice-meta">Editorial contrast · wght 300–700</span>
+      </button>
+      <button class="voice-row" data-voice="Pixel">
+        <span class="voice-name pixel">Neue Hash Pixel</span>
+        <span class="voice-meta">6×10 grid · ELSH 0–100</span>
+      </button>
+    </section>
+
+    <section class="code-band">
+      <div class="code-bar">
+        <div class="code-toggles">
+          <button id="caltToggle" class="toggle-btn on">calt: on</button>
+          <button id="zeroToggle" class="toggle-btn on">zero: dot</button>
+          <span>I1l · 0O8 · g a y</span>
+        </div>
+        <span id="caltBadge" class="accent">● LIGATURES ACTIVE</span>
+      </div>
+      <div id="codeSpecimen" class="code-specimen" contenteditable="true" spellcheck="false"><span class="muted">const</span> signature = (set: Uint32Array) <span class="accent">=&gt;</span> {
+  <span class="muted">if</span> (a.length <span class="accent">!==</span> b.length || n === 0) <span class="muted">return</span> 0;
+  <span class="muted">return</span> cells.map(g <span class="accent">=&gt;</span> hash(g)) <span class="accent">|&gt;</span> reduce;
+<span class="muted">// -&gt; &lt;- &lt;-&gt; =&gt; != !== == === &lt;= &gt;= :: |&gt; ++ --</span></div>
+    </section>
+
+    <section class="inspector">
+      <div class="inspector-stage">
+        <div style="display:flex; justify-content:space-between; font-family:'Neue Hash Mono',monospace; font-size:13px; color:var(--muted);">
+          <span id="inspectorCode">U+0067 · LATIN SMALL LETTER G</span>
+          <span>560 UPM</span>
+        </div>
+        <div id="inspectorGlyph" class="inspector-glyph">g</div>
+        <div style="display:flex; justify-content:space-between; font-family:'Neue Hash Mono',monospace; font-size:13px;">
+          <span class="muted">720 / 528 / 0 / -210</span>
+          <button id="inspectorToCompare" class="accent">Diff in /compare -&gt;</button>
+        </div>
+      </div>
+      <div id="glyphMatrix" class="inspector-grid"></div>
+    </section>
+
+    <section class="pixel-band">
+      <div class="pixel-row">
+        <div id="pixelSpecimen" class="pixel-specimen" contenteditable="true" spellcheck="false">NEUE HASH 0123</div>
+        <div class="elsh-stops">
+          <button class="elsh-btn active" data-elsh="0"><span class="elsh-shape"></span><span>0</span></button>
+          <button class="elsh-btn" data-elsh="33"><span class="elsh-shape circle"></span><span>33</span></button>
+          <button class="elsh-btn" data-elsh="66"><span class="elsh-shape grid"></span><span>66</span></button>
+          <button class="elsh-btn" data-elsh="100"><span class="elsh-shape diamond"></span><span>100</span></button>
+        </div>
+      </div>
+      <div class="slider-inline" style="margin-bottom:28px; font-family:'Neue Hash Mono',monospace; font-size:12px; color:var(--muted);">
+        <span id="elshLabel">ELSH 0 · SQUARE</span>
+        <input id="elshSlider" type="range" min="0" max="100" value="0" style="width:220px;" />
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="footer-links">
+        <a href="/fonts/NeueHash-Mono[wght].woff2" download>Mono.woff2</a>
+        <a href="/fonts/NeueHash-Sans[wght].woff2" download>Sans.woff2</a>
+        <a href="/fonts/NeueHash-Serif[wght].woff2" download>Serif.woff2</a>
+        <a href="/fonts/NeueHash-Pixel[ELSH].woff2" download>Pixel.woff2</a>
+        <span class="muted">SIL OFL 1.1</span>
+      </div>
+      <div class="footer-links">
+        <button id="footerToCompare" class="accent">Open /compare -&gt;</button>
+        <button id="footerCss" class="muted">@font-face CSS</button>
+      </div>
+    </footer>
+  </main>
+
+  <!-- ===================== /COMPARE VIEW ===================== -->
+  <main id="compareView" class="view-hidden">
+    <div class="compare-bar">
+      <div class="bar-group" id="refBar">
+        <span class="muted">VS</span>
+        <button class="ref-btn active" data-ref="Geist Mono">Geist Mono</button>
+        <button class="ref-btn" data-ref="IBM Plex Mono">IBM Plex Mono</button>
+        <button class="ref-btn" data-ref="Fragment Mono">Fragment Mono</button>
+        <button class="ref-btn" data-ref="JetBrains Mono">JetBrains Mono</button>
+        <button class="ref-btn" data-ref="Fira Code">Fira Code</button>
+      </div>
+      <div class="bar-group" id="glyphBar">
+        <button class="gchip active" data-g="g">g</button>
+        <button class="gchip" data-g="a">a</button>
+        <button class="gchip" data-g="0">0</button>
+        <button class="gchip" data-g="l">l</button>
+        <button class="gchip" data-g="y">y</button>
+        <button class="gchip" data-g="#">#</button>
+        <button class="gchip" data-g="->">-&gt;</button>
+        <button class="gchip" data-g="=>">=&gt;</button>
+        <button class="gchip" data-g="!==">!==</button>
+        <input id="customGlyphInput" class="glyph-input" value="g" maxlength="3" aria-label="Custom glyph" />
+      </div>
+    </div>
+
+    <section class="compare-main">
+      <div class="diff-canvas-wrap">
+        <div style="display:flex; justify-content:space-between; font-family:'Neue Hash Mono',monospace; font-size:13px;">
+          <span id="diffHeader" class="muted">NEUE HASH MONO × GEIST MONO · WGHT 400</span>
+          <span id="diffDeltaBadge" class="accent">● --% DELTA</span>
+        </div>
+        <canvas id="diffCanvas" width="900" height="520"></canvas>
+        <div style="display:flex; justify-content:space-between; font-family:'Neue Hash Mono',monospace; font-size:12px; color:var(--muted);">
+          <span id="diffLegend">WHITE = NEUE HASH · RED = GEIST MONO</span>
+          <span>720 · 528 · 0 · -210</span>
+        </div>
+      </div>
+
+      <div class="compare-side">
+        <div class="compare-telemetry">
+          <div class="ledger">
+            <div class="ledger-row"><span class="muted">Geometric Delta</span><span id="statDelta" class="accent">--%</span></div>
+            <div class="ledger-row"><span class="muted">Shared Overlap (IoU)</span><span id="statIou">--%</span></div>
+            <div class="ledger-row"><span class="muted">Advance Cell</span><span id="statCell">560 vs 600</span></div>
+            <div class="ledger-row"><span class="muted">Reference</span><span id="statRef">Geist Mono</span></div>
+          </div>
+        </div>
+        <div class="isolated-pair">
+          <div class="isolated-cell">
+            <span class="mono" style="font-size:12px;">NEUE HASH</span>
+            <span id="isoNeue" class="isolated-glyph mono">g</span>
+            <span class="mono muted" style="font-size:12px;">560 UPM</span>
+          </div>
+          <div class="isolated-cell">
+            <span id="isoRefLabel" class="mono accent" style="font-size:12px;">GEIST MONO</span>
+            <span id="isoRef" class="isolated-glyph accent" style="font-family:'Geist Mono',monospace;">g</span>
+            <span id="isoRefUpm" class="mono muted" style="font-size:12px;">600 UPM</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="code-compare">
+      <div class="code-col">
+        <div style="display:flex; justify-content:space-between; font-family:'Neue Hash Mono',monospace; font-size:13px;">
+          <span>NEUE HASH MONO · 560 UPM · CALT ON</span>
+          <span class="accent">● ACTIVE</span>
+        </div>
+        <pre class="mono" contenteditable="true" spellcheck="false" style="font-feature-settings:'calt' 1,'zero' 1;"><span class="muted">const</span> diff = (a, b) <span class="accent">=&gt;</span> {
+  <span class="muted">if</span> (a <span class="accent">!==</span> b &amp;&amp; n &gt;= 0) {
+    <span class="muted">return</span> cell <span class="accent">|&gt;</span> hash;
+  }
+  <span class="muted">// I1l · 0O8 · g a y · -&gt; ===</span>
+};</pre>
+      </div>
+      <div class="code-col">
+        <div style="display:flex; justify-content:space-between; font-family:'Neue Hash Mono',monospace; font-size:13px; color:var(--muted);">
+          <span id="refCodeLabel">GEIST MONO · 600 UPM</span>
+          <span>REFERENCE</span>
+        </div>
+        <pre id="refCodeBlock" contenteditable="true" spellcheck="false" style="font-family:'Geist Mono',monospace; color:var(--ref-code);">const diff = (a, b) =&gt; {
+  if (a !== b &amp;&amp; n &gt;= 0) {
+    return cell |&gt; hash;
+  }
+  // I1l · 0O8 · g a y · -&gt; ===
+};</pre>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <button id="backHomeBtn" class="muted">&lt;- Back to Neue Hash Home</button>
+      <span class="muted">SIL OFL 1.1 · Variable Fonts</span>
+    </footer>
+  </main>
+
+  <!-- Download Modal -->
+  <div id="downloadModal" class="modal-backdrop view-hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span>DOWNLOAD NEUE HASH (SIL OFL 1.1)</span>
+        <button id="closeDownload" class="accent">ESC / CLOSE</button>
+      </div>
+      <div class="dl-row">
+        <span>Neue Hash Mono (wght 300–700, 18 calt)</span>
+        <div style="display:flex; gap:16px;">
+          <a href="/fonts/NeueHash-Mono[wght].woff2" download class="accent">.woff2</a>
+          <a href="/fonts/NeueHash-Mono[wght].ttf" download>.ttf</a>
+        </div>
+      </div>
+      <div class="dl-row">
+        <span>Neue Hash Sans (wght 300–700)</span>
+        <div style="display:flex; gap:16px;">
+          <a href="/fonts/NeueHash-Sans[wght].woff2" download class="accent">.woff2</a>
+          <a href="/fonts/NeueHash-Sans[wght].ttf" download>.ttf</a>
+        </div>
+      </div>
+      <div class="dl-row">
+        <span>Neue Hash Serif (wght 300–700)</span>
+        <div style="display:flex; gap:16px;">
+          <a href="/fonts/NeueHash-Serif[wght].woff2" download class="accent">.woff2</a>
+          <a href="/fonts/NeueHash-Serif[wght].ttf" download>.ttf</a>
+        </div>
+      </div>
+      <div class="dl-row">
+        <span>Neue Hash Pixel (ELSH 0–100)</span>
+        <div style="display:flex; gap:16px;">
+          <a href="/fonts/NeueHash-Pixel[ELSH].woff2" download class="accent">.woff2</a>
+          <a href="/fonts/NeueHash-Pixel[ELSH].ttf" download>.ttf</a>
+        </div>
+      </div>
+      <pre class="css-snippet">@font-face {
+  font-family: "Neue Hash Mono";
+  src: url("/fonts/NeueHash-Mono[wght].woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}</pre>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      route: window.location.pathname.startsWith("/compare") ? "compare" : "home",
+      theme: localStorage.getItem("nh-theme") || "dark",
+      voice: "Mono",
+      wght: 400,
+      elsh: 0,
+      calt: true,
+      zero: true,
+      glyph: "g",
+      refFont: "Geist Mono",
+      diffMode: "overlay"
+    };
+
+    const REF_UPM = {
+      "Geist Mono": "600",
+      "IBM Plex Mono": "600",
+      "Fragment Mono": "600",
+      "JetBrains Mono": "600",
+      "Fira Code": "600"
+    };
+
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", state.theme);
+      localStorage.setItem("nh-theme", state.theme);
+      const toggle = document.getElementById("themeToggle");
+      toggle.innerHTML = state.theme === "dark"
+        ? '<span style="color:var(--fg)">Dark</span> / Light'
+        : 'Dark / <span style="color:var(--fg)">Light</span>';
+      if (state.route === "compare") drawDiff();
+    }
+
+    function applyRoute(push = false) {
+      const isCompare = state.route === "compare";
+      document.getElementById("homeView").classList.toggle("view-hidden", isCompare);
+      document.getElementById("compareView").classList.toggle("view-hidden", !isCompare);
+      document.getElementById("homeNavTabs").classList.toggle("view-hidden", isCompare);
+      document.getElementById("compareNavTabs").classList.toggle("view-hidden", !isCompare);
+      document.getElementById("mobileHomeStrip").classList.toggle("view-hidden", isCompare);
+      document.getElementById("mobileCompareStrip").classList.toggle("view-hidden", !isCompare);
+      document.getElementById("brandLabel").textContent = isCompare ? "NEUE HASH / COMPARE" : "NEUE HASH";
+      const rt = document.getElementById("routeToggle");
+      rt.textContent = isCompare ? "● Compare" : "Compare";
+      rt.classList.toggle("accent", isCompare);
+      rt.classList.toggle("muted", !isCompare);
+      if (push) {
+        const target = isCompare ? "/compare" : "/";
+        if (window.location.pathname !== target) history.pushState({}, "", target);
+      }
+      if (isCompare) {
+        requestAnimationFrame(drawDiff);
+      }
+    }
+
+    function applyVoice() {
+      const fam = `"Neue Hash ${state.voice}", monospace`;
+      const hero = document.getElementById("heroSpecimen");
+      const sig = document.getElementById("sigGlyph");
+      hero.style.fontFamily = fam;
+      sig.style.fontFamily = fam;
+
+      const slider = document.getElementById("heroSlider");
+      const label = document.getElementById("axisLabel");
+      if (state.voice === "Pixel") {
+        slider.min = 0; slider.max = 100; slider.value = state.elsh;
+        hero.style.fontWeight = 400;
+        hero.style.fontVariationSettings = `"ELSH" ${state.elsh}`;
+        sig.style.fontVariationSettings = `"ELSH" ${state.elsh}`;
+        label.textContent = `ELSH ${state.elsh}`;
+      } else {
+        slider.min = 300; slider.max = 700; slider.value = state.wght;
+        hero.style.fontWeight = state.wght;
+        hero.style.fontVariationSettings = `"wght" ${state.wght}`;
+        sig.style.fontVariationSettings = `"wght" ${state.wght}`;
+        label.textContent = `wght ${state.wght}`;
+      }
+
+      document.querySelectorAll("[data-voice]").forEach(el => {
+        if (el.classList.contains("nav-tab")) {
+          el.classList.toggle("active", el.dataset.voice === state.voice);
+        }
+      });
+    }
+
+    function applyCodeFeatures() {
+      const el = document.getElementById("codeSpecimen");
+      el.style.fontFeatureSettings = `"calt" ${state.calt ? 1 : 0}, "zero" ${state.zero ? 1 : 0}`;
+      const cBtn = document.getElementById("caltToggle");
+      const zBtn = document.getElementById("zeroToggle");
+      cBtn.textContent = `calt: ${state.calt ? "on" : "off"}`;
+      cBtn.classList.toggle("on", state.calt);
+      zBtn.textContent = `zero: ${state.zero ? "dot" : "plain"}`;
+      zBtn.classList.toggle("on", state.zero);
+      document.getElementById("caltBadge").textContent = state.calt ? "● LIGATURES ACTIVE" : "○ LIGATURES OFF";
+    }
+
+    function applyElsh(val) {
+      state.elsh = Number(val);
+      document.getElementById("elshSlider").value = state.elsh;
+      document.getElementById("pixelSpecimen").style.fontVariationSettings = `"ELSH" ${state.elsh}`;
+      const stopName = state.elsh < 17 ? "SQUARE" : state.elsh < 50 ? "CIRCLE" : state.elsh < 83 ? "GRID" : "DIAMOND";
+      document.getElementById("elshLabel").textContent = `ELSH ${state.elsh} · ${stopName}`;
+      document.querySelectorAll(".elsh-btn").forEach(b => {
+        b.classList.toggle("active", Math.abs(Number(b.dataset.elsh) - state.elsh) <= 10);
+      });
+      if (state.voice === "Pixel") applyVoice();
+    }
+
+    // Build Complete A-Z / a-z / 0-9 Glyph Matrix
+    const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789#+-";
+    const matrixEl = document.getElementById("glyphMatrix");
+    CHARS.split("").forEach(ch => {
+      const b = document.createElement("button");
+      b.className = "glyph-cell" + (ch === state.glyph ? " active" : "");
+      b.textContent = ch;
+      b.addEventListener("click", () => selectGlyph(ch));
+      matrixEl.appendChild(b);
+    });
+
+    function selectGlyph(ch) {
+      state.glyph = ch;
+      const cp = ch.codePointAt(0).toString(16).toUpperCase().padStart(4, "0");
+      document.getElementById("inspectorGlyph").textContent = ch;
+      document.getElementById("inspectorCode").textContent = `U+${cp} · GLYPH "${ch}"`;
+      document.querySelectorAll(".glyph-cell").forEach(el => {
+        el.classList.toggle("active", el.textContent === ch);
+      });
+      document.getElementById("customGlyphInput").value = ch;
+      document.querySelectorAll(".gchip").forEach(el => {
+        el.classList.toggle("active", el.dataset.g === ch);
+      });
+      document.getElementById("isoNeue").textContent = ch;
+      document.getElementById("isoRef").textContent = ch;
+      if (state.route === "compare") drawDiff();
+    }
+
+    // Optical Glyph-on-Glyph Diff Engine
+    function drawDiff() {
+      const canvas = document.getElementById("diffCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width, H = canvas.height;
+      const isDark = state.theme === "dark";
+      const bg = isDark ? "#000000" : "#FFFFFF";
+      const fg = isDark ? "#FFFFFF" : "#000000";
+      const accent = isDark ? "#FF2E2E" : "#E11D1D";
+      const lineCol = isDark ? "#222222" : "#E5E5E5";
+      const baseCol = isDark ? "#333333" : "#CCCCCC";
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      const fontSize = state.glyph.length > 1 ? 260 : 340;
+      const baselineY = Math.round(H * 0.72);
+      const capY = Math.round(baselineY - fontSize * 0.72);
+      const xhY = Math.round(baselineY - fontSize * 0.528);
+      const descY = Math.round(baselineY + fontSize * 0.21);
+
+      // Metric drafting rules
+      const rules = [
+        [capY, "720", lineCol],
+        [xhY, "528", lineCol],
+        [baselineY, "0", baseCol],
+        [descY, "-210", lineCol]
+      ];
+      ctx.font = '12px "Neue Hash Mono", monospace';
+      rules.forEach(([y, label, col]) => {
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, y + 0.5);
+        ctx.lineTo(W, y + 0.5);
+        ctx.stroke();
+        ctx.fillStyle = label === "0" ? fg : (isDark ? "#A3A3A3" : "#525252");
+        ctx.fillText(label, W - 36, y - 6);
+      });
+
+      // Offscreen raster masks for true optical delta & IoU
+      const offA = document.createElement("canvas");
+      const offB = document.createElement("canvas");
+      offA.width = offB.width = W;
+      offA.height = offB.height = H;
+      const cA = offA.getContext("2d");
+      const cB = offB.getContext("2d");
+
+      cA.fillStyle = "#FFF";
+      cA.textAlign = "center";
+      cA.textBaseline = "alphabetic";
+      cA.font = `${state.wght} ${fontSize}px "Neue Hash Mono", monospace`;
+      cA.fillText(state.glyph, W / 2, baselineY);
+
+      cB.fillStyle = "#FFF";
+      cB.textAlign = "center";
+      cB.textBaseline = "alphabetic";
+      cB.font = `${state.wght} ${fontSize}px "${state.refFont}", monospace`;
+      cB.fillText(state.glyph, W / 2, baselineY);
+
+      const dA = cA.getImageData(0, 0, W, H).data;
+      const dB = cB.getImageData(0, 0, W, H).data;
+      let inter = 0, union = 0;
+
+      if (state.diffMode === "delta") {
+        const out = ctx.getImageData(0, 0, W, H);
+        const od = out.data;
+        const [ar, ag, ab] = isDark ? [255, 46, 46] : [225, 29, 29];
+        const [fr, fgC, fb] = isDark ? [255, 255, 255] : [0, 0, 0];
+        for (let i = 0; i < dA.length; i += 4) {
+          const a = dA[i + 3] > 64;
+          const b = dB[i + 3] > 64;
+          if (a || b) union++;
+          if (a && b) {
+            inter++;
+            od[i] = fr; od[i + 1] = fgC; od[i + 2] = fb; od[i + 3] = 255;
+          } else if (a !== b) {
+            od[i] = ar; od[i + 1] = ag; od[i + 2] = ab; od[i + 3] = 255;
+          }
+        }
+        ctx.putImageData(out, 0, 0);
+      } else {
+        for (let i = 0; i < dA.length; i += 4) {
+          const a = dA[i + 3] > 64;
+          const b = dB[i + 3] > 64;
+          if (a || b) union++;
+          if (a && b) inter++;
+        }
+        ctx.textAlign = "center";
+        ctx.textBaseline = "alphabetic";
+        ctx.save();
+        ctx.globalAlpha = state.diffMode === "onion" ? 0.48 : 0.85;
+        ctx.fillStyle = accent;
+        ctx.font = `${state.wght} ${fontSize}px "${state.refFont}", monospace`;
+        ctx.fillText(state.glyph, W / 2, baselineY);
+        ctx.globalAlpha = state.diffMode === "onion" ? 0.65 : 0.92;
+        ctx.fillStyle = fg;
+        ctx.font = `${state.wght} ${fontSize}px "Neue Hash Mono", monospace`;
+        ctx.fillText(state.glyph, W / 2, baselineY);
+        ctx.restore();
+      }
+
+      const iou = union ? (inter / union) * 100 : 100;
+      const delta = 100 - iou;
+      document.getElementById("statDelta").textContent = `${delta.toFixed(1)}%`;
+      document.getElementById("statIou").textContent = `${iou.toFixed(1)}%`;
+      document.getElementById("diffDeltaBadge").textContent = `● ${delta.toFixed(1)}% DELTA`;
+      document.getElementById("diffHeader").textContent = `NEUE HASH MONO × ${state.refFont.toUpperCase()} · WGHT ${state.wght}`;
+      document.getElementById("diffLegend").textContent = `${isDark ? "WHITE" : "BLACK"} = NEUE HASH · RED = ${state.refFont.toUpperCase()}`;
+      document.getElementById("statRef").textContent = state.refFont;
+      document.getElementById("statCell").textContent = `560 vs ${REF_UPM[state.refFont] || 600}`;
+      document.getElementById("isoRefLabel").textContent = state.refFont.toUpperCase();
+      document.getElementById("isoRef").style.fontFamily = `"${state.refFont}", monospace`;
+      document.getElementById("refCodeLabel").textContent = `${state.refFont.toUpperCase()} · 600 UPM`;
+      document.getElementById("refCodeBlock").style.fontFamily = `"${state.refFont}", monospace`;
+    }
+
+    // Event Wiring
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      applyTheme();
+    });
+    document.getElementById("routeToggle").addEventListener("click", () => {
+      state.route = state.route === "home" ? "compare" : "home";
+      applyRoute(true);
+    });
+    document.getElementById("brandLink").addEventListener("click", e => {
+      e.preventDefault();
+      state.route = "home";
+      applyRoute(true);
+    });
+    ["heroToCompare", "inspectorToCompare", "footerToCompare"].forEach(id => {
+      document.getElementById(id).addEventListener("click", () => {
+        state.route = "compare";
+        applyRoute(true);
+      });
+    });
+    document.getElementById("backHomeBtn").addEventListener("click", () => {
+      state.route = "home";
+      applyRoute(true);
+    });
+    window.addEventListener("popstate", () => {
+      state.route = window.location.pathname.startsWith("/compare") ? "compare" : "home";
+      applyRoute(false);
+    });
+
+    document.querySelectorAll("[data-voice]").forEach(el => {
+      el.addEventListener("click", () => {
+        state.voice = el.dataset.voice;
+        applyVoice();
+      });
+    });
+    document.getElementById("heroSlider").addEventListener("input", e => {
+      if (state.voice === "Pixel") applyElsh(e.target.value);
+      else { state.wght = Number(e.target.value); applyVoice(); }
+    });
+    document.getElementById("elshSlider").addEventListener("input", e => applyElsh(e.target.value));
+    document.querySelectorAll(".elsh-btn").forEach(b => b.addEventListener("click", () => applyElsh(b.dataset.elsh)));
+
+    document.getElementById("caltToggle").addEventListener("click", () => { state.calt = !state.calt; applyCodeFeatures(); });
+    document.getElementById("zeroToggle").addEventListener("click", () => { state.zero = !state.zero; applyCodeFeatures(); });
+
+    document.querySelectorAll("[data-mode]").forEach(b => {
+      b.addEventListener("click", () => {
+        state.diffMode = b.dataset.mode;
+        document.querySelectorAll("[data-mode]").forEach(x => x.classList.toggle("active", x.dataset.mode === state.diffMode));
+        drawDiff();
+      });
+    });
+    document.querySelectorAll(".ref-btn").forEach(b => {
+      b.addEventListener("click", () => {
+        state.refFont = b.dataset.ref;
+        document.querySelectorAll(".ref-btn").forEach(x => x.classList.toggle("active", x.dataset.ref === state.refFont));
+        drawDiff();
+      });
+    });
+    document.querySelectorAll(".gchip").forEach(b => b.addEventListener("click", () => selectGlyph(b.dataset.g)));
+    document.getElementById("customGlyphInput").addEventListener("input", e => {
+      if (e.target.value) selectGlyph(e.target.value);
+    });
+
+    const modal = document.getElementById("downloadModal");
+    ["openDownload", "footerCss"].forEach(id => {
+      document.getElementById(id).addEventListener("click", () => modal.classList.remove("view-hidden"));
+    });
+    document.getElementById("closeDownload").addEventListener("click", () => modal.classList.add("view-hidden"));
+    modal.addEventListener("click", e => { if (e.target === modal) modal.classList.add("view-hidden"); });
+    window.addEventListener("keydown", e => { if (e.key === "Escape") modal.classList.add("view-hidden"); });
+
+    // Init
+    applyTheme();
+    applyVoice();
+    applyCodeFeatures();
+    applyElsh(0);
+    selectGlyph("g");
+    applyRoute(false);
+    document.fonts.ready.then(() => { if (state.route === "compare") drawDiff(); });
+  </script>
+</body>
+</html>
