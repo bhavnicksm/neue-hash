@@ -775,7 +775,7 @@ pub fn build_master_glyphs(v: f64, h: f64) -> GlyphMap {
                         node(cx - 6.0, XH + OV - h * 0.48, 1.0, 0.0),
                         node(lx_r - v * 0.48, XH * 0.65, 0.0, -1.0),
                     ],
-                    v * 0.95,
+                    v * 0.96,
                     h * 0.92,
                     K_SWISS,
                     Some(0.0),
@@ -785,9 +785,8 @@ pub fn build_master_glyphs(v: f64, h: f64) -> GlyphMap {
                 rect(lx_r - v * 0.96, 0.0, lx_r, XH * 0.67),
                 cubic_stroke(
                     &[
-                        node_w(lx_r - v * 0.50, a_belly + 22.0, -0.94, -0.34, 0.82),
-                        node(cx - 12.0, a_belly - 10.0, -1.0, 0.0),
-                        node(lx_l + v * 0.46, a_belly * 0.46, 0.0, -1.0),
+                        node(lx_r - v * 0.50, a_belly, -1.0, 0.0),
+                        node(lx_l + v * 0.46, a_belly * 0.48, 0.0, -1.0),
                         node(cx - 8.0, -OV + h * 0.46, 1.0, 0.0),
                         node_w(lx_r - v * 0.50, a_belly * 0.42, 0.55, 0.83, 0.82),
                     ],
@@ -807,7 +806,7 @@ pub fn build_master_glyphs(v: f64, h: f64) -> GlyphMap {
     put(
         "b",
         GlyphShape::merge([
-            rect(lx_l, 0.0, lx_l + v * 0.96, ASC),
+            rect(lx_l, 0.0, lx_l + v * 0.90, ASC),
             ring(lx_l, -OV, lx_r, XH + OV, v * 0.94, h * 0.92, K_SWISS),
         ]),
         ADV,
@@ -838,7 +837,7 @@ pub fn build_master_glyphs(v: f64, h: f64) -> GlyphMap {
     put(
         "d",
         GlyphShape::merge([
-            rect(lx_r - v * 0.96, 0.0, lx_r, ASC),
+            rect(lx_r - v * 0.90, 0.0, lx_r, ASC),
             ring(lx_l, -OV, lx_r, XH + OV, v * 0.94, h * 0.92, K_SWISS),
         ]),
         ADV,
@@ -897,7 +896,8 @@ pub fn build_master_glyphs(v: f64, h: f64) -> GlyphMap {
         );
     }
 
-    // g — deeply anchored continuous double-story g (ZERO gap on neck, ZERO floating accent ear!)
+    // g — double-story; ear and neck start on the bowl's wall centreline at the wall's own
+    // width, so their edges leave the bowl tangentially instead of crossing it.
     {
         let g_top_y0 = XH * 0.39;
         let g_bot_y1 = XH * 0.14;
@@ -906,36 +906,32 @@ pub fn build_master_glyphs(v: f64, h: f64) -> GlyphMap {
         let gx = (g_ul + g_ur) * 0.5;
         let bw_v = v * 0.82;
         let bw_h = h * 0.78;
+        let ear_y = XH + OV - bw_h * 0.5;
         put(
             "g",
             GlyphShape::merge([
-                // Upper bowl
                 ring(g_ul, g_top_y0, g_ur, XH + OV, bw_v, bw_h, K_SWISS),
-                // Integrated ear anchored DEEP inside the upper bowl's top-right centerline!
                 cubic_stroke(
                     &[
-                        node_w(gx + 54.0, XH + OV - bw_h * 0.54, 1.0, 0.0, 0.86),
-                        node_w(g_ur - 8.0, XH + OV - bw_h * 0.44, 1.0, 0.04, 0.88),
-                        node_w(lx_r - 12.0, XH + OV - bw_h * 0.40, 1.0, 0.0, 0.86),
+                        node(gx, ear_y, 1.0, 0.0),
+                        node(lx_r - 10.0, ear_y, 1.0, 0.0),
                     ],
-                    bw_v * 0.88,
-                    bw_h * 0.86,
+                    bw_v,
+                    bw_h,
                     K_SWISS,
                     None,
                     None,
                     true,
                 ),
-                // Wide airy elliptical lower loop
                 ring(lx_l + 6.0, DESC - OV * 0.6, lx_r - 6.0, g_bot_y1, bw_v * 0.95, bw_h * 0.94, K_SWISS),
-                // Seamless S-neck anchored ON the bottom centerline of upper bowl -> top centerline of lower loop!
                 cubic_stroke(
                     &[
-                        node_w(gx - 28.0, g_top_y0 + bw_h * 0.50, -1.0, -0.08, 0.86),
-                        node_w(g_ul + bw_v * 0.28, (g_top_y0 + g_bot_y1) * 0.50, -0.05, -1.0, 0.88),
-                        node_w(cx + 12.0, g_bot_y1 - bw_h * 0.48, 1.0, 0.0, 0.86),
+                        node(gx - 6.0, g_top_y0 + bw_h * 0.5, -1.0, 0.0),
+                        node_w(g_ul + bw_v * 0.30, (g_top_y0 + g_bot_y1) * 0.50, 0.0, -1.0, 0.88),
+                        node_w(cx, g_bot_y1 - bw_h * 0.47, 1.0, 0.0, 0.94),
                     ],
-                    bw_v * 0.90,
-                    bw_h * 0.88,
+                    bw_v,
+                    bw_h,
                     K_SWISS,
                     None,
                     None,
@@ -1105,7 +1101,7 @@ pub fn build_master_glyphs(v: f64, h: f64) -> GlyphMap {
             "m",
             GlyphShape::merge([
                 rect(ml, 0.0, ml + mv, XH),
-                rect(cx - mv * 0.48, 0.0, cx + mv * 0.48, XH * 0.60),
+                rect(cx - mv * 0.5, 0.0, cx + mv * 0.5, XH * 0.60),
                 rect(mr - mv, 0.0, mr, XH * 0.60),
                 cubic_stroke(
                     &[
@@ -1113,7 +1109,7 @@ pub fn build_master_glyphs(v: f64, h: f64) -> GlyphMap {
                         node(c1, XH + OV - mh * 0.48, 1.0, 0.0),
                         node(cx, XH * 0.58, 0.0, -1.0),
                     ],
-                    mv * 0.96,
+                    mv,
                     mh,
                     0.62,
                     None,
@@ -1126,7 +1122,7 @@ pub fn build_master_glyphs(v: f64, h: f64) -> GlyphMap {
                         node(c2, XH + OV - mh * 0.48, 1.0, 0.0),
                         node(mr - mv * 0.5, XH * 0.58, 0.0, -1.0),
                     ],
-                    mv * 0.96,
+                    mv,
                     mh,
                     0.62,
                     None,
@@ -1168,7 +1164,7 @@ pub fn build_master_glyphs(v: f64, h: f64) -> GlyphMap {
     put(
         "p",
         GlyphShape::merge([
-            rect(lx_l, DESC, lx_l + v * 0.96, XH),
+            rect(lx_l, DESC, lx_l + v * 0.90, XH),
             ring(lx_l, -OV, lx_r, XH + OV, v * 0.94, h * 0.92, K_SWISS),
         ]),
         ADV,
@@ -1178,7 +1174,7 @@ pub fn build_master_glyphs(v: f64, h: f64) -> GlyphMap {
     put(
         "q",
         GlyphShape::merge([
-            rect(lx_r - v * 0.96, DESC, lx_r, XH),
+            rect(lx_r - v * 0.90, DESC, lx_r, XH),
             ring(lx_l, -OV, lx_r, XH + OV, v * 0.94, h * 0.92, K_SWISS),
         ]),
         ADV,
@@ -1197,7 +1193,7 @@ pub fn build_master_glyphs(v: f64, h: f64) -> GlyphMap {
                         node(cx + 42.0, XH - h * 0.44, 1.0, 0.0),
                         node(lx_r - 14.0, XH - h * 0.44, 1.0, 0.0),
                     ],
-                    v * 0.92,
+                    v,
                     h * 0.88,
                     K_SWISS,
                     None,
