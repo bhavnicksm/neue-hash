@@ -13,25 +13,25 @@
   <style>
     @font-face {
       font-family: "Neue Hash Mono";
-      src: url("/fonts/NeueHash-Mono[wght].ttf?v=17") format("truetype");
+      src: url("/fonts/NeueHash-Mono[wght].ttf?v=18") format("truetype");
       font-weight: 300 700;
       font-display: swap;
     }
     @font-face {
       font-family: "Neue Hash Sans";
-      src: url("/fonts/NeueHash-Sans[wght].ttf?v=17") format("truetype");
+      src: url("/fonts/NeueHash-Sans[wght].ttf?v=18") format("truetype");
       font-weight: 300 700;
       font-display: swap;
     }
     @font-face {
       font-family: "Neue Hash Serif";
-      src: url("/fonts/NeueHash-Serif[wght].ttf?v=17") format("truetype");
+      src: url("/fonts/NeueHash-Serif[wght].ttf?v=18") format("truetype");
       font-weight: 300 700;
       font-display: swap;
     }
     @font-face {
       font-family: "Neue Hash Pixel";
-      src: url("/fonts/NeueHash-Pixel[ELSH].ttf?v=17") format("truetype");
+      src: url("/fonts/NeueHash-Pixel[ELSH].ttf?v=18") format("truetype");
       font-weight: 400;
       font-display: swap;
     }
@@ -820,13 +820,13 @@
         </div>
 
         <div class="metric-stage">
-          <div class="metric-line strong" style="top:16%; justify-content:space-between;">
+          <div class="metric-line strong" data-u="720" style="top:16%; justify-content:space-between;">
             <span class="accent" style="margin-top:-9px; font-size:12px;">●</span>
             <span class="metric-tag">720</span>
           </div>
-          <div class="metric-line" style="top:34%;"><span class="metric-tag">528</span></div>
-          <div class="metric-line strong" style="top:77%;"><span class="metric-tag">0</span></div>
-          <div class="metric-line" style="top:93%;"><span class="metric-tag">-210</span></div>
+          <div class="metric-line" data-u="528" style="top:34%;"><span class="metric-tag">528</span></div>
+          <div class="metric-line strong" data-u="0" style="top:77%;"><span class="metric-tag">0</span></div>
+          <div class="metric-line" data-u="-210" style="top:93%;"><span class="metric-tag">-210</span></div>
           <div id="heroSpecimen" class="hero-input mono" contenteditable="true" spellcheck="false">Neue Hash.</div>
         </div>
 
@@ -1253,6 +1253,25 @@
       }
     }
 
+    // Put the hero guide lines on the font's real metrics (ascent 940, descent 260 per 1000).
+    function placeMetricLines() {
+      const hero = document.getElementById("heroSpecimen");
+      const cs = getComputedStyle(hero);
+      const fs = parseFloat(cs.fontSize);
+      const lh = parseFloat(cs.lineHeight) || fs * 1.02;
+      const base = hero.offsetTop + parseFloat(cs.paddingTop) + (lh - fs * 1.2) / 2 + fs * 0.94;
+      const pixel = typeof state !== "undefined" && state.voice === "Pixel";
+      document.querySelectorAll(".metric-line[data-u]").forEach(l => {
+        let u = Number(l.dataset.u);
+        if (pixel) u = { 720: 700, 528: 500 }[u] ?? u;
+        l.style.top = (base - fs * u / 1000) + "px";
+        l.querySelector(".metric-tag").textContent = u;
+      });
+    }
+    addEventListener("resize", placeMetricLines);
+    document.fonts.ready.then(placeMetricLines);
+    placeMetricLines();
+
     function applyVoice() {
       const fam = `"Neue Hash ${state.voice}", monospace`;
       const hero = document.getElementById("heroSpecimen");
@@ -1281,6 +1300,7 @@
           el.classList.toggle("active", el.dataset.voice === state.voice);
         }
       });
+      placeMetricLines();
     }
 
     function applyCodeFeatures() {
@@ -1367,7 +1387,7 @@
         `<line class="guide" x1="-50" x2="610" y1="${-y}" y2="${-y}"/><text class="guide-tag" x="-46" y="${-y - 8}">${t}</text>`).join("");
       svg.innerHTML = `${guides}<path class="comb" fill="none" d="${comb}"/><path class="shape" d="${d}"/><g class="pts"><path class="handle" fill="none" d="${handles}"/>${pts}</g>`;
     }
-    fetch("/fonts/xray.json?v=17").then(r => r.json()).then(data => {
+    fetch("/fonts/xray.json?v=18").then(r => r.json()).then(data => {
       xray.data = data;
       const wEl = document.getElementById("xrayWeights");
       data.weights.forEach(w => {
