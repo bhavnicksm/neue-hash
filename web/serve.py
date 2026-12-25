@@ -15,6 +15,8 @@ class NeueHashHandler(http.server.SimpleHTTPRequestHandler):
         path = urlsplit(self.path).path
         if path in ("/", "/compare", "/compare/"):
             self.path = "/web/index.html"
+        elif path in ("/favicon.svg", "/favicon.ico", "/apple-touch-icon.png"):
+            self.path = "/web" + path
         elif path.startswith("/web/"):
             pass
         elif not os.path.exists(os.path.join(ROOT, path.lstrip("/"))):
