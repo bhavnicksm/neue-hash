@@ -13,25 +13,25 @@
   <style>
     @font-face {
       font-family: "Neue Hash Mono";
-      src: url("/fonts/NeueHash-Mono[wght].ttf?v=31") format("truetype");
+      src: url("/fonts/NeueHash-Mono[wght].ttf?v=36") format("truetype");
       font-weight: 300 700;
       font-display: swap;
     }
     @font-face {
       font-family: "Neue Hash Sans";
-      src: url("/fonts/NeueHash-Sans[wght].ttf?v=31") format("truetype");
+      src: url("/fonts/NeueHash-Sans[wght].ttf?v=36") format("truetype");
       font-weight: 300 700;
       font-display: swap;
     }
     @font-face {
       font-family: "Neue Hash Serif";
-      src: url("/fonts/NeueHash-Serif[wght].ttf?v=31") format("truetype");
+      src: url("/fonts/NeueHash-Serif[wght].ttf?v=36") format("truetype");
       font-weight: 300 700;
       font-display: swap;
     }
     @font-face {
       font-family: "Neue Hash Pixel";
-      src: url("/fonts/NeueHash-Pixel[ELSH].ttf?v=31") format("truetype");
+      src: url("/fonts/NeueHash-Pixel[ELSH].ttf?v=36") format("truetype");
       font-weight: 400;
       font-display: swap;
     }
@@ -431,7 +431,7 @@
       line-height: 0.95;
       font-family: "Neue Hash Mono", monospace;
     }
-    .xray { width: 100%; aspect-ratio: 660 / 1070; flex-shrink: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: block; }
+    .xray { width: 100%; aspect-ratio: 660 / 1110; flex-shrink: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: block; }
     .xray[hidden], .xray-controls[hidden] { display: none; }
     .xray .guide { stroke: var(--line-strong); stroke-width: 1; vector-effect: non-scaling-stroke; }
     .xray .guide-tag { fill: var(--muted); font-family: "Neue Hash Mono", monospace; font-size: 22px; }
@@ -1025,7 +1025,7 @@
           <span>560 UPM</span>
         </div>
         <div id="inspectorGlyph" class="inspector-glyph">g</div>
-        <svg id="xraySvg" class="xray" viewBox="-50 -800 660 1070" role="img" aria-label="Glyph outline" hidden></svg>
+        <svg id="xraySvg" class="xray" viewBox="-50 -840 660 1110" role="img" aria-label="Glyph outline" hidden></svg>
         <div id="xrayControls" class="xray-controls" hidden>
           <span class="xray-group" id="xrayWeights"></span>
           <span class="xray-group">
@@ -1277,18 +1277,49 @@
       }
     }
 
+    // Viewport y of the hero's first baseline, read from the rendered line box when there is text.
+    function heroBaseline(hero, cs) {
+      let probe = document.getElementById("heroProbe");
+      if (!probe) {
+        probe = document.createElement("div");
+        probe.id = "heroProbe";
+        probe.setAttribute("aria-hidden", "true");
+        probe.innerHTML = 'H<span style="display:inline-block;width:0;height:0"></span>';
+        hero.parentElement.appendChild(probe);
+      }
+      probe.style.cssText = "position:absolute;visibility:hidden;pointer-events:none;white-space:nowrap;left:0;margin:0;" +
+        `top:${hero.offsetTop}px;font-family:${cs.fontFamily};font-size:${cs.fontSize};font-weight:${cs.fontWeight};` +
+        `font-variation-settings:${cs.fontVariationSettings};line-height:${cs.lineHeight};padding-top:${cs.paddingTop};`;
+      const off = probe.lastChild.getBoundingClientRect().bottom - probe.getBoundingClientRect().top;
+      return hero.getBoundingClientRect().top + off;
+    }
     // Put the hero guide lines on the font's real metrics (ascent 940, descent 260 per 1000).
     function placeMetricLines() {
       const hero = document.getElementById("heroSpecimen");
       const cs = getComputedStyle(hero);
       const fs = parseFloat(cs.fontSize);
       const lh = parseFloat(cs.lineHeight) || fs * 1.02;
-      const base = hero.offsetTop + parseFloat(cs.paddingTop) + (lh - fs * 1.2) / 2 + fs * 0.94;
+      const stageTop = hero.parentElement.getBoundingClientRect().top;
+      const base = heroBaseline(hero, cs) - stageTop;
+      const dpr = window.devicePixelRatio || 1;
+      // snap to device pixels so each line touches the ink: no blank row between letter and line
+      // text is rasterised with its baseline on a whole device pixel
+      const baseY = Math.round((stageTop + base) * dpr) / dpr - stageTop;
+      const under = y => Math.round((stageTop + y) * dpr) / dpr - stageTop;
+      const over = y => Math.round((stageTop + y) * dpr) / dpr - 1 - stageTop;
       const pixel = typeof state !== "undefined" && state.voice === "Pixel";
       document.querySelectorAll(".metric-line[data-u]").forEach(l => {
         let u = Number(l.dataset.u);
-        if (pixel) u = { 720: 700, 528: 500 }[u] ?? u;
-        l.style.top = (base - fs * u / 1000) + "px";
+        if (pixel) u = { 720: 700, 528: 490 }[u] ?? u;
+        // Pixel elements grow or shrink with ELSH, so its ink edges move off the 700 / 490 / 0 grid
+        let ink = u;
+        if (pixel && u >= 0) {
+          const t = [-4.25, 1.05, 6.36, 11.66, 15.32, 18.27, 21.23, 19.23, 9.82, 0.41, -9];
+          const e = Math.min(99.999, Math.max(0, state.elsh || 0)) / 10, k = Math.floor(e);
+          const inset = t[k] + (t[k + 1] - t[k]) * (e - k);
+          ink = u === 0 ? inset : u - inset;
+        }
+        l.style.top = (u > 0 ? over : under)(baseY - fs * ink / 1000) + "px";
         l.querySelector(".metric-tag").textContent = u;
       });
       placeCaret();
@@ -1310,7 +1341,7 @@
       const box = hero.getBoundingClientRect();
       const rects = r.getClientRects();
       const x = r.collapsed || !rects.length ? box.left + parseFloat(cs.paddingLeft) : rects[rects.length - 1].right;
-      const base = hero.offsetTop + parseFloat(cs.paddingTop) + (lh - fs * 1.2) / 2 + fs * 0.94;
+      const base = heroBaseline(hero, cs) - stage.top;
       const dpr = window.devicePixelRatio || 1;
       const snap = n => Math.round(n * dpr) / dpr;
       const w = Math.max(dpr >= 2 ? 1 : 2, snap(fs * 0.025));
@@ -1453,14 +1484,14 @@
       const prop = state.voice !== "Mono" && xray.sets[state.voice];
       const vw = prop ? Math.max(660, Math.round(hi - lo + 160)) : 660;
       const vx = prop ? Math.round((lo + hi) / 2 - vw / 2) : -50;
-      svg.setAttribute("viewBox", `${vx} -800 ${vw} 1070`);
+      svg.setAttribute("viewBox", `${vx} -840 ${vw} 1110`);
       const guides = [["cap", 720], ["x", 528], ["base", 0], ["desc", -210]].map(([t, y]) =>
         `<line class="guide" x1="${vx}" x2="${vx + vw}" y1="${-y}" y2="${-y}"/><text class="guide-tag" x="${vx + 4}" y="${-y - 8}">${t}</text>`).join("");
       svg.innerHTML = `${guides}<path class="comb" fill="none" d="${comb}"/><path class="shape" d="${d}"/><g class="pts"><path class="handle" fill="none" d="${handles}"/>${pts}</g>`;
     }
-    ["Sans", "Serif"].forEach(v => fetch(`/fonts/xray-${v.toLowerCase()}.json?v=31`).then(r => r.json())
+    ["Sans", "Serif"].forEach(v => fetch(`/fonts/xray-${v.toLowerCase()}.json?v=36`).then(r => r.json())
       .then(d => { xray.sets[v] = d; if (state.voice === v) drawXray(); }).catch(() => {}));
-    fetch("/fonts/xray.json?v=31").then(r => r.json()).then(data => {
+    fetch("/fonts/xray.json?v=36").then(r => r.json()).then(data => {
       xray.data = data;
       const wEl = document.getElementById("xrayWeights");
       data.weights.forEach(w => {

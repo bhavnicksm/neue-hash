@@ -15,11 +15,11 @@ const FILLET_CHORD_MAX: f64 = 8.0;
 pub const ADV: f64 = 560.0;
 pub const CAP: f64 = 720.0;
 pub const XH: f64 = 528.0;
-pub const ASC: f64 = 758.0;
+pub const ASC: f64 = CAP;
 pub const DESC: f64 = -210.0;
 pub const LINE_ASC: i16 = 940;
 pub const LINE_DESC: i16 = -260;
-pub const OV: f64 = 14.0;
+pub const OV: f64 = 10.0;
 pub const K_SWISS: f64 = 0.595;
 pub const FILLET_R: f64 = 3.8; // Whisper-soft ~5% micro-fillet (clean edges, zero pill look)
 

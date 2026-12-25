@@ -1230,7 +1230,7 @@ pub fn build_master_glyphs(v: f64, h: f64) -> GlyphMap {
                         node(lx_r - 24.0, h * 0.46, 1.0, 0.0),
                     ],
                     v,
-                    h * 0.90,
+                    h * 0.92,
                     K_SWISS,
                     None,
                     None,
