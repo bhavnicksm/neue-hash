@@ -1991,8 +1991,7 @@ pub fn build_master_glyphs(v: f64, h: f64) -> GlyphMap {
     put(
         "asciicircum",
         GlyphShape::merge([
-            seg_stroke(lx_l + 32.0, CAP * 0.56, cx, CAP, h * 0.95),
-            seg_stroke(cx, CAP, lx_r - 32.0, CAP * 0.56, h * 0.95),
+            chevron(pt(lx_l + 32.0, CAP * 0.56), pt(cx, CAP - h * 0.9), pt(lx_r - 32.0, CAP * 0.56), h * 0.95),
         ]),
         ADV,
     );
@@ -2113,8 +2112,7 @@ pub fn build_master_glyphs(v: f64, h: f64) -> GlyphMap {
         "arrow_right",
         GlyphShape::merge([
             rect(lx_l + 24.0, op_y - h * 0.5, w2 - lx_l - 38.0, op_y + h * 0.5),
-            seg_stroke(w2 - lx_l - 220.0, op_y + 185.0, w2 - lx_l - 20.0, op_y, h * 0.98),
-            seg_stroke(w2 - lx_l - 20.0, op_y, w2 - lx_l - 220.0, op_y - 185.0, h * 0.98),
+            chevron(pt(w2 - lx_l - 220.0, op_y + 185.0), pt(w2 - lx_l - 20.0, op_y), pt(w2 - lx_l - 220.0, op_y - 185.0), h * 0.98),
         ]),
         w2,
     );
@@ -2123,8 +2121,7 @@ pub fn build_master_glyphs(v: f64, h: f64) -> GlyphMap {
         "arrow_left",
         GlyphShape::merge([
             rect(lx_l + 38.0, op_y - h * 0.5, w2 - lx_l - 24.0, op_y + h * 0.5),
-            seg_stroke(lx_l + 220.0, op_y + 185.0, lx_l + 20.0, op_y, h * 0.98),
-            seg_stroke(lx_l + 20.0, op_y, lx_l + 220.0, op_y - 185.0, h * 0.98),
+            chevron(pt(lx_l + 220.0, op_y + 185.0), pt(lx_l + 20.0, op_y), pt(lx_l + 220.0, op_y - 185.0), h * 0.98),
         ]),
         w2,
     );
@@ -2133,24 +2130,38 @@ pub fn build_master_glyphs(v: f64, h: f64) -> GlyphMap {
         "arrow_both",
         GlyphShape::merge([
             rect(lx_l + 38.0, op_y - h * 0.5, w3 - lx_l - 38.0, op_y + h * 0.5),
-            seg_stroke(lx_l + 220.0, op_y + 185.0, lx_l + 20.0, op_y, h * 0.98),
-            seg_stroke(lx_l + 20.0, op_y, lx_l + 220.0, op_y - 185.0, h * 0.98),
-            seg_stroke(w3 - lx_l - 220.0, op_y + 185.0, w3 - lx_l - 20.0, op_y, h * 0.98),
-            seg_stroke(w3 - lx_l - 20.0, op_y, w3 - lx_l - 220.0, op_y - 185.0, h * 0.98),
+            chevron(pt(lx_l + 220.0, op_y + 185.0), pt(lx_l + 20.0, op_y), pt(lx_l + 220.0, op_y - 185.0), h * 0.98),
+            chevron(pt(w3 - lx_l - 220.0, op_y + 185.0), pt(w3 - lx_l - 20.0, op_y), pt(w3 - lx_l - 220.0, op_y - 185.0), h * 0.98),
         ]),
         w3,
     );
     // =>
-    put(
-        "fat_arrow",
-        GlyphShape::merge([
-            rect(lx_l + 20.0, op_y + 78.0 - h * 0.5, w2 - lx_l - 120.0, op_y + 78.0 + h * 0.5),
-            rect(lx_l + 20.0, op_y - 78.0 - h * 0.5, w2 - lx_l - 120.0, op_y - 78.0 + h * 0.5),
-            seg_stroke(w2 - lx_l - 230.0, op_y + 205.0, w2 - lx_l - 18.0, op_y, h * 0.98),
-            seg_stroke(w2 - lx_l - 18.0, op_y, w2 - lx_l - 230.0, op_y - 205.0, h * 0.98),
-        ]),
-        w2,
-    );
+    {
+        let tx = w2 - lx_l - 18.0;
+        let sl = 212.0 / 205.0;
+        // bars end on the arrowhead's centreline, so no square end shows inside the head
+        let bar = |y0: f64, y1: f64| {
+            fillet_poly(
+                &[
+                    pt(lx_l + 20.0, op_y + y0),
+                    pt(tx - y0.abs() * sl, op_y + y0),
+                    pt(tx - y1.abs() * sl, op_y + y1),
+                    pt(lx_l + 20.0, op_y + y1),
+                ],
+                FILLET_R,
+                false,
+            )
+        };
+        put(
+            "fat_arrow",
+            GlyphShape::merge([
+                bar(78.0 - h * 0.5, 78.0 + h * 0.5),
+                bar(-78.0 - h * 0.5, -78.0 + h * 0.5),
+                chevron(pt(tx - 212.0, op_y + 205.0), pt(tx, op_y), pt(tx - 212.0, op_y - 205.0), h * 0.98),
+            ]),
+            w2,
+        );
+    }
     // ==
     put(
         "equal_equal",
@@ -2201,8 +2212,7 @@ pub fn build_master_glyphs(v: f64, h: f64) -> GlyphMap {
     put(
         "less_equal",
         GlyphShape::merge([
-            seg_stroke(w2 * 0.5 + 210.0, op_y + 220.0, w2 * 0.5 - 210.0, op_y + 52.0, h * 0.96),
-            seg_stroke(w2 * 0.5 - 210.0, op_y + 52.0, w2 * 0.5 + 210.0, op_y - 102.0, h * 0.96),
+            chevron(pt(w2 * 0.5 + 210.0, op_y + 220.0), pt(w2 * 0.5 - 210.0, op_y + 52.0), pt(w2 * 0.5 + 210.0, op_y - 102.0), h * 0.96),
             rect(w2 * 0.5 - 210.0, op_y - 215.0 - h * 0.48, w2 * 0.5 + 210.0, op_y - 215.0 + h * 0.48),
         ]),
         w2,
@@ -2211,8 +2221,7 @@ pub fn build_master_glyphs(v: f64, h: f64) -> GlyphMap {
     put(
         "greater_equal",
         GlyphShape::merge([
-            seg_stroke(w2 * 0.5 - 210.0, op_y + 220.0, w2 * 0.5 + 210.0, op_y + 52.0, h * 0.96),
-            seg_stroke(w2 * 0.5 + 210.0, op_y + 52.0, w2 * 0.5 - 210.0, op_y - 102.0, h * 0.96),
+            chevron(pt(w2 * 0.5 - 210.0, op_y + 220.0), pt(w2 * 0.5 + 210.0, op_y + 52.0), pt(w2 * 0.5 - 210.0, op_y - 102.0), h * 0.96),
             rect(w2 * 0.5 - 210.0, op_y - 215.0 - h * 0.48, w2 * 0.5 + 210.0, op_y - 215.0 + h * 0.48),
         ]),
         w2,
@@ -2233,15 +2242,27 @@ pub fn build_master_glyphs(v: f64, h: f64) -> GlyphMap {
         );
     }
     // |>
-    put(
-        "pipe_greater",
-        GlyphShape::merge([
-            rect(lx_l + 96.0, op_y - 215.0, lx_l + 96.0 + v, op_y + 215.0),
-            seg_stroke(lx_l + 96.0 + v * 0.5, op_y + 195.0, w2 - lx_l - 80.0, op_y, h * 0.96),
-            seg_stroke(w2 - lx_l - 80.0, op_y, lx_l + 96.0 + v * 0.5, op_y - 195.0, h * 0.96),
-        ]),
-        w2,
-    );
+    {
+        let x0 = lx_l + 96.0;
+        let xt = w2 - lx_l - 60.0;
+        let hh = 215.0;
+        let t = h * 0.96;
+        let w = xt - x0;
+        let l = (w * w + hh * hh).sqrt();
+        let yi = hh - v * hh / w - t * l / w;
+        put(
+            "pipe_greater",
+            GlyphShape::merge([
+                fillet_poly(&[pt(x0, op_y + hh), pt(xt, op_y), pt(x0, op_y - hh)], FILLET_R, false),
+                fillet_poly(
+                    &[pt(x0 + v, op_y + yi), pt(xt - t * l / hh, op_y), pt(x0 + v, op_y - yi)],
+                    FILLET_R,
+                    true,
+                ),
+            ]),
+            w2,
+        );
+    }
     // ++
     {
         let pr = 148.0;

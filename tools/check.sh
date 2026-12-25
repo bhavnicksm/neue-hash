@@ -18,3 +18,4 @@ for voice in Mono Sans Serif; do
     python3 tools/thickness.py "$f" $w 2>/dev/null | tail -n +2
   done
 done
+echo "== shared tips"; python3 tools/lint_shared_tips.py engine/src/glyphs.rs

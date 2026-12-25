@@ -369,6 +369,31 @@ pub fn seg_stroke(x0: f64, y0: f64, x1: f64, y1: f64, w: f64) -> GlyphShape {
     fillet_poly(&[a - n, b - n, b + n, a + n], FILLET_R, false)
 }
 
+/// Two straight strokes meeting at `tip`, as one contour with a single mitred point.
+pub fn chevron(a: Pt, tip: Pt, b: Pt, w: f64) -> GlyphShape {
+    let hw = w * 0.5;
+    let d1 = (a - tip).unit();
+    let d2 = (b - tip).unit();
+    let mut n1 = d1.perp() * hw;
+    let mut n2 = d2.perp() * hw;
+    if n1.dot(d2) > 0.0 {
+        n1 = n1 * -1.0;
+    }
+    if n2.dot(d1) > 0.0 {
+        n2 = n2 * -1.0;
+    }
+    let outer = intersect(tip + n1, d1, tip + n2, d2);
+    let inner = intersect(tip - n1, d1, tip - n2, d2);
+    let mut pts = vec![outer, a + n1, a - n1, inner, b - n2, b + n2];
+    let area: f64 = (0..pts.len())
+        .map(|i| pts[i].cross(pts[(i + 1) % pts.len()]))
+        .sum();
+    if area < 0.0 {
+        pts.reverse();
+    }
+    fillet_poly(&pts, FILLET_R, false)
+}
+
 /// 4-cubic Swiss superellipse blob filling [x0, x1] x [y0, y1].
 pub fn blob(x0: f64, y0: f64, x1: f64, y1: f64, k: f64, is_hole: bool) -> GlyphShape {
     let cx = (x0 + x1) * 0.5;
