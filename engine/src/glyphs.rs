@@ -37,6 +37,35 @@ fn s_curve(x0: f64, y0: f64, x1: f64, y1: f64, v: f64, h: f64) -> GlyphShape {
     )
 }
 
+/// Lowercase m spanning `ml..mr` with stems `mv` wide and arches `mh` thick.
+pub fn m_shape(ml: f64, mr: f64, mv: f64, mh: f64) -> GlyphShape {
+    let cx = (ml + mr) * 0.5;
+    let c1 = (ml + cx) * 0.5 + 6.0;
+    let c2 = (cx + mr) * 0.5 + 6.0;
+    let arch = |x0: f64, apex: f64, x1: f64| {
+        cubic_stroke(
+            &[
+                node(x0, XH * 0.58, 0.0, 1.0),
+                node(apex, XH + OV - mh * 0.48, 1.0, 0.0),
+                node(x1, XH * 0.58, 0.0, -1.0),
+            ],
+            mv,
+            mh,
+            0.62,
+            None,
+            None,
+            false,
+        )
+    };
+    GlyphShape::merge([
+        rect(ml, 0.0, ml + mv, XH),
+        rect(cx - mv * 0.5, 0.0, cx + mv * 0.5, XH * 0.60),
+        rect(mr - mv, 0.0, mr, XH * 0.60),
+        arch(ml + mv * 0.5, c1, cx),
+        arch(cx, c2, mr - mv * 0.5),
+    ])
+}
+
 /// Build the complete master glyph set for stem thickness `(v, h)`.
 pub fn build_master_glyphs(v: f64, h: f64) -> GlyphMap {
     let mut g: GlyphMap = BTreeMap::new();
@@ -1109,50 +1138,8 @@ pub fn build_master_glyphs(v: f64, h: f64) -> GlyphMap {
         );
     }
 
-    // m — relieved center crotch & broader squircle shoulders
-    {
-        let ml = lx_l - 22.0;
-        let mr = lx_r + 22.0;
-        let mv = v * 0.84;
-        let mh = h * 0.84;
-        let c1 = (ml + cx) * 0.5 + 6.0;
-        let c2 = (cx + mr) * 0.5 + 6.0;
-        put(
-            "m",
-            GlyphShape::merge([
-                rect(ml, 0.0, ml + mv, XH),
-                rect(cx - mv * 0.5, 0.0, cx + mv * 0.5, XH * 0.60),
-                rect(mr - mv, 0.0, mr, XH * 0.60),
-                cubic_stroke(
-                    &[
-                        node(ml + mv * 0.5, XH * 0.58, 0.0, 1.0),
-                        node(c1, XH + OV - mh * 0.48, 1.0, 0.0),
-                        node(cx, XH * 0.58, 0.0, -1.0),
-                    ],
-                    mv,
-                    mh,
-                    0.62,
-                    None,
-                    None,
-                    false,
-                ),
-                cubic_stroke(
-                    &[
-                        node(cx, XH * 0.58, 0.0, 1.0),
-                        node(c2, XH + OV - mh * 0.48, 1.0, 0.0),
-                        node(mr - mv * 0.5, XH * 0.58, 0.0, -1.0),
-                    ],
-                    mv,
-                    mh,
-                    0.62,
-                    None,
-                    None,
-                    false,
-                ),
-            ]),
-            ADV,
-        );
-    }
+    // m
+    put("m", m_shape(lx_l - 22.0, lx_r + 22.0, v * 0.84, h * 0.84), ADV);
 
     // n
     put(

@@ -13,25 +13,25 @@
   <style>
     @font-face {
       font-family: "Neue Hash Mono";
-      src: url("/fonts/NeueHash-Mono[wght].ttf?v=22") format("truetype");
+      src: url("/fonts/NeueHash-Mono[wght].ttf?v=26") format("truetype");
       font-weight: 300 700;
       font-display: swap;
     }
     @font-face {
       font-family: "Neue Hash Sans";
-      src: url("/fonts/NeueHash-Sans[wght].ttf?v=22") format("truetype");
+      src: url("/fonts/NeueHash-Sans[wght].ttf?v=26") format("truetype");
       font-weight: 300 700;
       font-display: swap;
     }
     @font-face {
       font-family: "Neue Hash Serif";
-      src: url("/fonts/NeueHash-Serif[wght].ttf?v=22") format("truetype");
+      src: url("/fonts/NeueHash-Serif[wght].ttf?v=26") format("truetype");
       font-weight: 300 700;
       font-display: swap;
     }
     @font-face {
       font-family: "Neue Hash Pixel";
-      src: url("/fonts/NeueHash-Pixel[ELSH].ttf?v=22") format("truetype");
+      src: url("/fonts/NeueHash-Pixel[ELSH].ttf?v=26") format("truetype");
       font-weight: 400;
       font-display: swap;
     }
@@ -249,26 +249,24 @@
       margin-bottom: -0.2em;
       scrollbar-width: none;
       outline: none;
-      caret-color: var(--fg);
+      caret-color: transparent;
     }
     .hero-input::-webkit-scrollbar { display: none; }
-    .hero-input:not(:focus)::after {
-      content: "";
-      display: inline-block;
-      width: 0.055em;
-      height: 0.72em;
-      margin: 0 calc(-0.055em - var(--caret-gap, 0.08em)) 0 var(--caret-gap, 0.08em);
+    #heroCaret {
+      position: absolute;
+      z-index: 3;
       background: var(--fg);
-      animation: heroCaret 1.2s steps(1, end) infinite;
+      pointer-events: none;
+      animation: heroCaret 1.2s linear infinite;
     }
     @keyframes heroCaret {
-      0%   { opacity: 1; background: var(--fg); box-shadow: none; }
-      50%  { opacity: 1; background: var(--accent); box-shadow: 0.05em 0 0 var(--accent); filter: opacity(0.45); }
-      58%  { opacity: 0; box-shadow: none; filter: none; }
-      100% { opacity: 0; }
+      0%, 46%  { opacity: 1; background: var(--fg); }
+      54%      { opacity: 0.6; background: var(--accent); }
+      66%, 92% { opacity: 0; background: var(--accent); }
+      100%     { opacity: 1; background: var(--fg); }
     }
     @media (prefers-reduced-motion: reduce) {
-      .hero-input:not(:focus)::after { animation: none; }
+      #heroCaret { animation: none; }
     }
     .hero-controls {
       display: flex;
@@ -854,6 +852,7 @@
           <div class="metric-line strong" data-u="0" style="top:77%;"><span class="metric-tag">0</span></div>
           <div class="metric-line" data-u="-210" style="top:93%;"><span class="metric-tag">-210</span></div>
           <div id="heroSpecimen" class="hero-input mono" contenteditable="true" spellcheck="false">Neue Hash.</div>
+          <div id="heroCaret"></div>
         </div>
 
         <div class="hero-controls">
@@ -1292,7 +1291,41 @@
         l.style.top = (base - fs * u / 1000) + "px";
         l.querySelector(".metric-tag").textContent = u;
       });
+      placeCaret();
     }
+    // The hero's only caret: drawn at the real insertion point (end of text until the user clicks).
+    function placeCaret() {
+      const hero = document.getElementById("heroSpecimen");
+      const caret = document.getElementById("heroCaret");
+      const sel = getSelection();
+      const active = document.activeElement === hero && sel.rangeCount && hero.contains(sel.anchorNode);
+      if (active && !sel.isCollapsed) { caret.style.display = "none"; return; }
+      const r = document.createRange();
+      r.selectNodeContents(hero);
+      if (active) r.setEnd(sel.focusNode, sel.focusOffset);
+      const cs = getComputedStyle(hero);
+      const fs = parseFloat(cs.fontSize);
+      const lh = parseFloat(cs.lineHeight) || fs * 1.02;
+      const stage = hero.parentElement.getBoundingClientRect();
+      const box = hero.getBoundingClientRect();
+      const rects = r.getClientRects();
+      const x = r.collapsed || !rects.length ? box.left + parseFloat(cs.paddingLeft) : rects[rects.length - 1].right;
+      const base = hero.offsetTop + parseFloat(cs.paddingTop) + (lh - fs * 1.2) / 2 + fs * 0.94;
+      const w = Math.max(2, Math.round(fs * 0.04));
+      // the insertion x sits half a (negative) letter-spacing left of the gap between glyphs
+      const left = Math.round(x - (parseFloat(cs.letterSpacing) || 0) / 2 - w / 2);
+      caret.style.display = x < box.left - 1 || x > box.right + 1 ? "none" : "";
+      caret.style.left = Math.round(left - stage.left) + "px";
+      caret.style.top = (base - fs * 0.72) + "px";
+      caret.style.width = w + "px";
+      caret.style.height = (fs * 0.72) + "px";
+      caret.style.animation = "none";
+      void caret.offsetWidth;
+      caret.style.animation = "";
+    }
+    document.addEventListener("selectionchange", placeCaret);
+    ["input", "focus", "blur", "scroll"].forEach(ev =>
+      document.getElementById("heroSpecimen").addEventListener(ev, placeCaret));
     addEventListener("resize", placeMetricLines);
     document.fonts.ready.then(placeMetricLines);
     placeMetricLines();
@@ -1302,7 +1335,6 @@
       const hero = document.getElementById("heroSpecimen");
       const sig = document.getElementById("sigGlyph");
       hero.style.fontFamily = fam;
-      hero.style.setProperty("--caret-gap", /Mono|Pixel/.test(state.voice) ? "-0.09em" : "0.08em");
       sig.style.fontFamily = fam;
 
       const slider = document.getElementById("heroSlider");
@@ -1413,7 +1445,7 @@
         `<line class="guide" x1="-50" x2="610" y1="${-y}" y2="${-y}"/><text class="guide-tag" x="-46" y="${-y - 8}">${t}</text>`).join("");
       svg.innerHTML = `${guides}<path class="comb" fill="none" d="${comb}"/><path class="shape" d="${d}"/><g class="pts"><path class="handle" fill="none" d="${handles}"/>${pts}</g>`;
     }
-    fetch("/fonts/xray.json?v=22").then(r => r.json()).then(data => {
+    fetch("/fonts/xray.json?v=26").then(r => r.json()).then(data => {
       xray.data = data;
       const wEl = document.getElementById("xrayWeights");
       data.weights.forEach(w => {

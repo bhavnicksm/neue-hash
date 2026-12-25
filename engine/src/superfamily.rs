@@ -1,7 +1,7 @@
 //! Superfamily derivation in pure Rust: Sans, Serif, and Pixel (ELSH 0..100).
 
 use crate::bezier::*;
-use crate::glyphs::{build_master_glyphs, GlyphMap};
+use crate::glyphs::{build_master_glyphs, m_shape, GlyphMap};
 use crate::pixel::{bitmap_to_cells, PIXEL_CELL, PIXEL_GLYPHS};
 use std::collections::BTreeMap;
 
@@ -56,6 +56,11 @@ fn is_ligature(name: &str) -> bool {
         || name.starts_with("LIG.")
 }
 
+/// Stem width and counter width of the proportional lowercase m.
+fn sans_m_metrics(v: f64) -> (f64, f64) {
+    (v * 0.96, 170.0 - (v - 78.0) * 0.9)
+}
+
 pub fn build_sans_glyphs(v: f64, h: f64) -> GlyphMap {
     let mono = build_master_glyphs(v, h);
     let mut out = BTreeMap::new();
@@ -69,7 +74,11 @@ pub fn build_sans_glyphs(v: f64, h: f64) -> GlyphMap {
         }
         let (x0, _, x1, _) = shape.bbox();
         let scale = prop_scale(&name);
-        let s_shape = if scale > 1.05 {
+        let s_shape = if name == "m" {
+            // drawn at its own width: stretching the mono m fattens stems and closes the Bold counters
+            let (sw, counter) = sans_m_metrics(v);
+            m_shape(0.0, sw * 3.0 + counter * 2.0, sw, h * 0.92)
+        } else if scale > 1.05 {
             shape.scale_x(scale.min(1.22), (x0 + x1) * 0.5)
         } else if scale < 0.70 && matches!(name.as_str(), "f" | "t" | "r") {
             shape.scale_x(0.84, (x0 + x1) * 0.5)
@@ -129,7 +138,15 @@ pub fn build_serif_glyphs(v: f64, h: f64) -> GlyphMap {
                 let cx = (x0 + x1) * 0.5;
                 extra.push(rect(cx - v * 0.5 - sl * 0.7, 0.0, cx + v * 0.5 + sl * 0.7, sh));
             }
-            "h" | "n" | "m" => {
+            "m" => {
+                // one slab per stem, short enough to leave the counters open
+                let (sw, counter) = sans_m_metrics(v * 1.04);
+                let o = (sl * 0.45).min(counter * 0.26);
+                for sx in [x0, (x0 + x1 - sw) * 0.5, x1 - sw] {
+                    extra.push(rect(sx - o, 0.0, sx + sw + o, sh));
+                }
+            }
+            "h" | "n" => {
                 extra.push(rect(x0 - sl * 0.45, 0.0, x0 + v + sl * 0.45, sh));
                 extra.push(rect(x1 - v - sl * 0.45, 0.0, x1 + sl * 0.45, sh));
             }
