@@ -13,25 +13,25 @@
   <style>
     @font-face {
       font-family: "Neue Hash Mono";
-      src: url("/fonts/NeueHash-Mono[wght].ttf?v=29") format("truetype");
+      src: url("/fonts/NeueHash-Mono[wght].ttf?v=31") format("truetype");
       font-weight: 300 700;
       font-display: swap;
     }
     @font-face {
       font-family: "Neue Hash Sans";
-      src: url("/fonts/NeueHash-Sans[wght].ttf?v=29") format("truetype");
+      src: url("/fonts/NeueHash-Sans[wght].ttf?v=31") format("truetype");
       font-weight: 300 700;
       font-display: swap;
     }
     @font-face {
       font-family: "Neue Hash Serif";
-      src: url("/fonts/NeueHash-Serif[wght].ttf?v=29") format("truetype");
+      src: url("/fonts/NeueHash-Serif[wght].ttf?v=31") format("truetype");
       font-weight: 300 700;
       font-display: swap;
     }
     @font-face {
       font-family: "Neue Hash Pixel";
-      src: url("/fonts/NeueHash-Pixel[ELSH].ttf?v=29") format("truetype");
+      src: url("/fonts/NeueHash-Pixel[ELSH].ttf?v=31") format("truetype");
       font-weight: 400;
       font-display: swap;
     }
@@ -1458,9 +1458,9 @@
         `<line class="guide" x1="${vx}" x2="${vx + vw}" y1="${-y}" y2="${-y}"/><text class="guide-tag" x="${vx + 4}" y="${-y - 8}">${t}</text>`).join("");
       svg.innerHTML = `${guides}<path class="comb" fill="none" d="${comb}"/><path class="shape" d="${d}"/><g class="pts"><path class="handle" fill="none" d="${handles}"/>${pts}</g>`;
     }
-    ["Sans", "Serif"].forEach(v => fetch(`/fonts/xray-${v.toLowerCase()}.json?v=29`).then(r => r.json())
+    ["Sans", "Serif"].forEach(v => fetch(`/fonts/xray-${v.toLowerCase()}.json?v=31`).then(r => r.json())
       .then(d => { xray.sets[v] = d; if (state.voice === v) drawXray(); }).catch(() => {}));
-    fetch("/fonts/xray.json?v=29").then(r => r.json()).then(data => {
+    fetch("/fonts/xray.json?v=31").then(r => r.json()).then(data => {
       xray.data = data;
       const wEl = document.getElementById("xrayWeights");
       data.weights.forEach(w => {
@@ -1717,6 +1717,22 @@
     // =========================================================
     const compSheet = document.getElementById("compSheet");
     const compBody = document.getElementById("compBody");
+    // Seat every text block of the sheet on the 28px rhythm lines (baseline = line top + L/2 + 0.34em)
+    function seatOnRhythm() {
+      const top0 = compSheet.getBoundingClientRect().top + compSheet.clientTop;
+      compSheet.querySelectorAll(".comp-h2, .comp-p, .comp-code, .comp-badge, .comp-nav, .comp-rail > .mono").forEach(el => {
+        el.style.transform = "none";
+        const cs = getComputedStyle(el);
+        const fs = parseFloat(cs.fontSize), lh = parseFloat(cs.lineHeight);
+        const base = el.getBoundingClientRect().top - top0 + parseFloat(cs.paddingTop) + parseFloat(cs.borderTopWidth) + lh / 2 + fs * 0.34;
+        const d = Math.round((base - 19.5) / 28) * 28 + 19.5 - base;
+        el.style.transform = `translateY(${d.toFixed(2)}px)`;
+      });
+    }
+    seatOnRhythm();
+    addEventListener("resize", seatOnRhythm);
+    document.fonts.ready.then(seatOnRhythm);
+    compBody.addEventListener("input", seatOnRhythm);
     const compPixel = document.getElementById("compPixel");
     document.getElementById("rhythmBtn").addEventListener("click", e => {
       e.target.classList.toggle("active");
