@@ -37,6 +37,11 @@ fn s_curve(x0: f64, y0: f64, x1: f64, y1: f64, v: f64, h: f64) -> GlyphShape {
     )
 }
 
+/// `y` foot: thickness relative to the horizontal stroke, inner turn radius, straight length.
+const Y_FOOT_THIN: f64 = 0.86;
+const Y_FOOT_R: f64 = 42.0;
+const Y_FOOT_LEN: f64 = 52.0;
+
 /// Lowercase m spanning `ml..mr` with stems `mv` wide and arches `mh` thick.
 pub fn m_shape(ml: f64, mr: f64, mv: f64, mh: f64) -> GlyphShape {
     let cx = (ml + mr) * 0.5;
@@ -1320,7 +1325,7 @@ pub fn build_master_glyphs(v: f64, h: f64) -> GlyphMap {
     // y — flush seam-free left arm into right descender
     {
         let r_top = lx_r - vt * 0.46;
-        let r_bot = lx_l + 58.0;
+        let r_bot = lx_l + 76.0;
         let join_y = 48.0;
         let t_j = (XH - join_y) / (XH - DESC);
         let jx = r_top + (r_bot - r_top) * t_j;
@@ -1332,24 +1337,51 @@ pub fn build_master_glyphs(v: f64, h: f64) -> GlyphMap {
         let da = pt(jx - a_top, join_y - XH);
         let crotch = crate::bezier::intersect(pt(a_top + ha, XH), da, pt(r_top - hl, XH), dl);
         let elbow = crate::bezier::intersect(pt(a_top - ha, XH), da, pt(r_top - hl, XH), dl);
-        put(
-            "y",
-            fillet_poly(
-                &[
-                    pt(a_top - ha, XH),
-                    elbow,
-                    pt(r_bot - hl, DESC),
-                    pt(r_bot + hl, DESC),
-                    pt(r_top + hl, XH),
-                    pt(r_top - hl, XH),
-                    crotch,
-                    pt(a_top + ha, XH),
-                ],
-                FILLET_R,
-                false,
-            ),
-            ADV,
-        );
+        // the tail turns into a short, slightly thinner foot on the descender line
+        let d = dl.unit();
+        let on = |x_top: f64, y: f64| pt(x_top + dl.x * (y - XH) / dl.y, y);
+        let hf = h * Y_FOOT_THIN;
+        let k_out = on(r_top + hl, DESC);
+        let k_in = on(r_top - hl, DESC + hf);
+        let turn = ((1.0 + d.x) / (1.0 - d.x)).sqrt(); // tan(phi/2), phi = angle turned
+        let stroke = 2.0 * hl * d.y.abs();
+        let t_in = Y_FOOT_R * turn;
+        let t_out = (Y_FOOT_R + stroke) * turn;
+        let w0 = k_in - d * t_in;
+        let e0 = k_out - d * t_out;
+        let tip_x = k_out.x - t_out - Y_FOOT_LEN;
+        let w1 = pt(tip_x, DESC + hf);
+        let e1 = pt(tip_x, DESC);
+        let e = pt(-1.0, 0.0);
+        let in_end = pt(k_in.x - t_in, DESC + hf);
+        let out_end = pt(k_out.x - t_out, DESC);
+        let fr = FILLET_R;
+        let corner = |prev: Pt, curr: Pt, next: Pt| {
+            let p_in = curr + (prev - curr).unit() * fr;
+            let p_out = curr + (next - curr).unit() * fr;
+            (p_in, Seg::Cubic(p_in.lerp(curr, 2.0 / 3.0), p_out.lerp(curr, 2.0 / 3.0), p_out))
+        };
+        let top_l = pt(a_top - ha, XH);
+        let top_a = pt(a_top + ha, XH);
+        let top_r0 = pt(r_top - hl, XH);
+        let top_r1 = pt(r_top + hl, XH);
+        let mut segs = Vec::new();
+        let (start, s0) = corner(top_a, top_l, elbow);
+        segs.push(s0);
+        let (p, s1) = corner(top_l, elbow, w0);
+        segs.extend([Seg::Line(p), s1, Seg::Line(w0)]);
+        segs.push(cubic_between(w0, d, in_end, e, 0.6));
+        let (p, s2) = corner(in_end, w1, e1);
+        segs.extend([Seg::Line(p), s2]);
+        let (p, s3) = corner(w1, e1, out_end);
+        segs.extend([Seg::Line(p), s3, Seg::Line(out_end)]);
+        segs.push(cubic_between(out_end, e * -1.0, e0, d * -1.0, 0.6));
+        for (a, b, c) in [(e0, top_r1, top_r0), (top_r1, top_r0, crotch), (top_r0, crotch, top_a), (crotch, top_a, top_l)] {
+            let (p, sg) = corner(a, b, c);
+            segs.extend([Seg::Line(p), sg]);
+        }
+        segs.push(Seg::Line(start));
+        put("y", GlyphShape::single(Contour { start, segs, is_hole: false }), ADV);
     }
 
     // z — single 10-vertex mitered contour with lightened diagonal

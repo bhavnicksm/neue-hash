@@ -421,7 +421,7 @@ pub fn ring(x0: f64, y0: f64, x1: f64, y1: f64, v: f64, h: f64, k: f64) -> Glyph
     ])
 }
 
-fn cubic_between(a: Pt, ta: Pt, b: Pt, tb: Pt, k: f64) -> Seg {
+pub fn cubic_between(a: Pt, ta: Pt, b: Pt, tb: Pt, k: f64) -> Seg {
     let ta = ta.unit();
     let tb = tb.unit();
     let den = ta.cross(tb);

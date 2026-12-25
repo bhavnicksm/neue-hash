@@ -51,6 +51,7 @@ Updated each time feedback comes in. Newest entries at the bottom of each sectio
 | G14 | Serif Bold `m` | Slabs filled the counters and joined the middle stem; right counter pinched; middle stem had no serif. | Fixed: three slabs sized to the real stems. |
 | G15 | Bold `B c e 5 6` | Kinks or seams at Bold. | Open. |
 | G16 | Mono Bold `m` | Counters very tight in the fixed cell. | Open. |
+| G17 | `y` | Tail was a straight diagonal with a flat cut, stiff next to the curved `g` and `j`. A first fix (tail bent 16 degrees, thinned to 70%) was not what was wanted. | Fixed: tail turns into a short, slightly thinner foot on the descender line. |
 
 ## Website
 
