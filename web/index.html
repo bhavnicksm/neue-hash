@@ -4,34 +4,34 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Neue Hash — Variable Typeface System</title>
-  <link rel="icon" href="/favicon.svg?v=1" type="image/svg+xml" />
-  <link rel="icon" href="/favicon.ico?v=1" sizes="32x32" />
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=1" />
+  <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
+  <link rel="icon" href="/favicon.ico?v=2" sizes="32x32" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300..700&family=Fragment+Mono&family=Geist+Mono:wght@300..700&family=IBM+Plex+Mono:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300..700&display=swap" rel="stylesheet" />
   <style>
     @font-face {
       font-family: "Neue Hash Mono";
-      src: url("/fonts/NeueHash-Mono[wght].ttf?v=18") format("truetype");
+      src: url("/fonts/NeueHash-Mono[wght].ttf?v=22") format("truetype");
       font-weight: 300 700;
       font-display: swap;
     }
     @font-face {
       font-family: "Neue Hash Sans";
-      src: url("/fonts/NeueHash-Sans[wght].ttf?v=18") format("truetype");
+      src: url("/fonts/NeueHash-Sans[wght].ttf?v=22") format("truetype");
       font-weight: 300 700;
       font-display: swap;
     }
     @font-face {
       font-family: "Neue Hash Serif";
-      src: url("/fonts/NeueHash-Serif[wght].ttf?v=18") format("truetype");
+      src: url("/fonts/NeueHash-Serif[wght].ttf?v=22") format("truetype");
       font-weight: 300 700;
       font-display: swap;
     }
     @font-face {
       font-family: "Neue Hash Pixel";
-      src: url("/fonts/NeueHash-Pixel[ELSH].ttf?v=18") format("truetype");
+      src: url("/fonts/NeueHash-Pixel[ELSH].ttf?v=22") format("truetype");
       font-weight: 400;
       font-display: swap;
     }
@@ -118,14 +118,8 @@
       height: 26px;
       background: var(--inv-bg);
       color: var(--inv-fg);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 22px;
-      font-weight: 700;
-      line-height: 1;
-      padding-top: 2px;
-      letter-spacing: 0;
+      flex: none;
+      overflow: hidden;
     }
     #brandLabel {
       display: inline-flex;
@@ -155,7 +149,7 @@
     .nav-right {
       display: flex;
       align-items: center;
-      gap: 24px;
+      gap: 10px;
     }
     .btn-outline {
       padding: 8px 18px;
@@ -168,6 +162,18 @@
       background: var(--inv-bg);
       color: var(--inv-fg);
     }
+    .btn-outline, .btn-solid { white-space: nowrap; }
+    .btn-outline.accent { color: var(--accent); border-color: var(--accent); }
+    .btn-outline.accent:hover { background: var(--accent); color: var(--inv-fg); }
+    .btn-solid {
+      padding: 8px 18px;
+      border: 1px solid var(--inv-bg);
+      background: var(--inv-bg);
+      color: var(--inv-fg);
+      font-size: 13px;
+      transition: opacity 120ms ease;
+    }
+    .btn-solid:hover { opacity: 0.82; }
 
     /* Mobile Secondary Voice Strip */
     .mobile-strip {
@@ -243,9 +249,27 @@
       margin-bottom: -0.2em;
       scrollbar-width: none;
       outline: none;
-      caret-color: var(--accent);
+      caret-color: var(--fg);
     }
     .hero-input::-webkit-scrollbar { display: none; }
+    .hero-input:not(:focus)::after {
+      content: "";
+      display: inline-block;
+      width: 0.055em;
+      height: 0.72em;
+      margin: 0 calc(-0.055em - var(--caret-gap, 0.08em)) 0 var(--caret-gap, 0.08em);
+      background: var(--fg);
+      animation: heroCaret 1.2s steps(1, end) infinite;
+    }
+    @keyframes heroCaret {
+      0%   { opacity: 1; background: var(--fg); box-shadow: none; }
+      50%  { opacity: 1; background: var(--accent); box-shadow: 0.05em 0 0 var(--accent); filter: opacity(0.45); }
+      58%  { opacity: 0; box-shadow: none; filter: none; }
+      100% { opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hero-input:not(:focus)::after { animation: none; }
+    }
     .hero-controls {
       display: flex;
       justify-content: space-between;
@@ -659,8 +683,10 @@
       .topbar { padding: 0 20px; height: 58px; }
       .nav-tabs { display: none; }
       .mobile-strip { display: flex; }
-      .nav-right { gap: 14px; font-size: 12px; }
-      .btn-outline { padding: 5px 10px; font-size: 12px; }
+      .nav-right { gap: 8px; font-size: 12px; }
+      .brand-route { display: none; }
+      #brandLabel { white-space: nowrap; }
+      .btn-outline, .btn-solid { padding: 5px 10px; font-size: 12px; }
       .hero { grid-template-columns: 1fr; }
       .hero-main { border-right: none; padding: 26px 0 22px; }
       .hero-meta, .hero-controls { padding-left: 20px; padding-right: 20px; font-size: 12px; }
@@ -772,7 +798,7 @@
   <!-- Architectural Top Ledger Bar -->
   <header class="topbar">
     <a href="/" class="brand" id="brandLink">
-      <span class="brand-mark">#</span>
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><g fill="currentColor"><polygon points="18.30,-4 30.30,-4 20.70,68 8.70,68"/><polygon points="43.30,-4 55.30,-4 45.70,68 33.70,68"/><rect x="-4" y="13.40" width="72" height="11.20"/><rect x="-4" y="39.40" width="72" height="11.20"/></g></svg>
       <span id="brandLabel">NEUE HASH</span>
     </a>
 
@@ -780,8 +806,8 @@
     <nav class="nav-tabs" id="homeNavTabs">
       <button class="nav-tab active mono" data-voice="Mono">Mono</button>
       <button class="nav-tab sans" data-voice="Sans">Sans</button>
-      <button class="nav-tab serif" data-voice="Serif" style="font-size:15px;">Serif</button>
-      <button class="nav-tab pixel" data-voice="Pixel" style="font-size:12px;">Pixel</button>
+      <button class="nav-tab serif" data-voice="Serif">Serif</button>
+      <button class="nav-tab pixel" data-voice="Pixel">Pixel</button>
     </nav>
 
     <!-- Compare Mode Tabs -->
@@ -792,8 +818,8 @@
     </nav>
 
     <div class="nav-right">
-      <button id="routeToggle" class="muted">Compare</button>
-      <button id="openDownload" class="btn-outline">Download</button>
+      <button id="routeToggle" class="btn-outline">Compare</button>
+      <button id="openDownload" class="btn-solid">Download</button>
     </div>
   </header>
 
@@ -835,7 +861,7 @@
             <span id="axisLabel">wght 400</span>
             <input id="heroSlider" type="range" min="300" max="700" value="400" />
           </div>
-          <button class="accent" id="heroToCompare">Open /compare -&gt;</button>
+          <button class="btn-outline" id="heroToCompare">Compare</button>
         </div>
       </div>
 
@@ -1069,7 +1095,7 @@
         <span class="muted">SIL OFL 1.1</span>
       </div>
       <div class="footer-links">
-        <button id="footerToCompare" class="accent">Open /compare -&gt;</button>
+        <button id="footerToCompare" class="btn-outline">Compare</button>
         <button id="footerCss" class="muted">@font-face CSS</button>
       </div>
     </footer>
@@ -1239,11 +1265,10 @@
       document.getElementById("compareNavTabs").classList.toggle("view-hidden", !isCompare);
       document.getElementById("mobileHomeStrip").classList.toggle("view-hidden", isCompare);
       document.getElementById("mobileCompareStrip").classList.toggle("view-hidden", !isCompare);
-      document.getElementById("brandLabel").textContent = isCompare ? "NEUE HASH / COMPARE" : "NEUE HASH";
+      document.getElementById("brandLabel").innerHTML = isCompare ? 'NEUE HASH<span class="brand-route"> / COMPARE</span>' : "NEUE HASH";
       const rt = document.getElementById("routeToggle");
       rt.textContent = isCompare ? "● Compare" : "Compare";
       rt.classList.toggle("accent", isCompare);
-      rt.classList.toggle("muted", !isCompare);
       if (push) {
         const target = isCompare ? "/compare" : "/";
         if (window.location.pathname !== target) { history.pushState({}, "", target); window.scrollTo(0, 0); }
@@ -1277,6 +1302,7 @@
       const hero = document.getElementById("heroSpecimen");
       const sig = document.getElementById("sigGlyph");
       hero.style.fontFamily = fam;
+      hero.style.setProperty("--caret-gap", /Mono|Pixel/.test(state.voice) ? "-0.09em" : "0.08em");
       sig.style.fontFamily = fam;
 
       const slider = document.getElementById("heroSlider");
@@ -1387,7 +1413,7 @@
         `<line class="guide" x1="-50" x2="610" y1="${-y}" y2="${-y}"/><text class="guide-tag" x="-46" y="${-y - 8}">${t}</text>`).join("");
       svg.innerHTML = `${guides}<path class="comb" fill="none" d="${comb}"/><path class="shape" d="${d}"/><g class="pts"><path class="handle" fill="none" d="${handles}"/>${pts}</g>`;
     }
-    fetch("/fonts/xray.json?v=18").then(r => r.json()).then(data => {
+    fetch("/fonts/xray.json?v=22").then(r => r.json()).then(data => {
       xray.data = data;
       const wEl = document.getElementById("xrayWeights");
       data.weights.forEach(w => {

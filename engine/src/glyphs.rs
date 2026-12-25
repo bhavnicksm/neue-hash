@@ -954,7 +954,7 @@ pub fn build_master_glyphs(v: f64, h: f64) -> GlyphMap {
             cubic_stroke(
                 &[
                     node_w(lx_l + 8.0 + v * 0.75, XH * 0.64, 0.0, 1.0, 0.5),
-                    node(cx + 22.0, XH + OV - h * 0.5, 1.0, 0.0),
+                    node(cx + 8.0, XH + OV - h * 0.5, 1.0, 0.0),
                     node(lx_r - 8.0 - v * 0.5, XH * 0.63, 0.0, -1.0),
                 ],
                 v,
@@ -1162,7 +1162,7 @@ pub fn build_master_glyphs(v: f64, h: f64) -> GlyphMap {
             cubic_stroke(
                 &[
                     node_w(lx_l + 8.0 + v * 0.75, XH * 0.64, 0.0, 1.0, 0.5),
-                    node(cx + 22.0, XH + OV - h * 0.5, 1.0, 0.0),
+                    node(cx + 8.0, XH + OV - h * 0.5, 1.0, 0.0),
                     node(lx_r - 8.0 - v * 0.5, XH * 0.63, 0.0, -1.0),
                 ],
                 v,
@@ -1263,7 +1263,7 @@ pub fn build_master_glyphs(v: f64, h: f64) -> GlyphMap {
             cubic_stroke(
                 &[
                     node(lx_l + 8.0 + v * 0.5, XH * 0.36, 0.0, -1.0),
-                    node(cx - 22.0, -OV + h * 0.5, 1.0, 0.0),
+                    node(cx - 8.0, -OV + h * 0.5, 1.0, 0.0),
                     node_w(lx_r - 8.0 - v * 0.75, XH * 0.37, 0.0, 1.0, 0.5),
                 ],
                 v,
