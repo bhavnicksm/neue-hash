@@ -63,3 +63,7 @@ Updated each time feedback comes in. Newest entries at the bottom of each sectio
 | W6 | Voice tabs had different font sizes (Serif 15px, Pixel 12px). | All 13px. |
 | W7 | Compare was a red text link in the hero and muted text in the header; Download was outlined. | Compare outlined button, Download filled. |
 | W8 | Hero caret was decoration only: a fake bar that vanished on click and handed over to the browser cursor. Its red ghost was twice as wide as the bar and it was taller than the caps. | One real caret at the insertion point; ghost same width. |
+| W9 | Custom caret pinned to the right edge when the text was scrolled, sat 4px right of the insertion point, then overlapped the previous letter; a 6px bar cannot fit the 2-4px gaps between hero letters, and it crosses Serif slabs. | Hides when off-screen, centred in the gap, narrowed to 0.025em, snapped to device pixels, and shortened in Serif to sit between the slabs. Clear of every measured letter pair at 1280 and 390. |
+| W10 | Glyph inspector showed the Mono outline whichever voice was selected, so Sans/Serif outlines could not be inspected. | Inspector loads a per-voice outline set. Pixel still falls back to Mono. |
+
+Process addendum: P-push | Pushed and deployed the caret (v26) while the UI test still reported spacing failures, against the rule to test before pushing. | Push only after the latest test run passes or the user accepts the listed failures. |

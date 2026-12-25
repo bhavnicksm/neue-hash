@@ -13,25 +13,25 @@
   <style>
     @font-face {
       font-family: "Neue Hash Mono";
-      src: url("/fonts/NeueHash-Mono[wght].ttf?v=26") format("truetype");
+      src: url("/fonts/NeueHash-Mono[wght].ttf?v=29") format("truetype");
       font-weight: 300 700;
       font-display: swap;
     }
     @font-face {
       font-family: "Neue Hash Sans";
-      src: url("/fonts/NeueHash-Sans[wght].ttf?v=26") format("truetype");
+      src: url("/fonts/NeueHash-Sans[wght].ttf?v=29") format("truetype");
       font-weight: 300 700;
       font-display: swap;
     }
     @font-face {
       font-family: "Neue Hash Serif";
-      src: url("/fonts/NeueHash-Serif[wght].ttf?v=26") format("truetype");
+      src: url("/fonts/NeueHash-Serif[wght].ttf?v=29") format("truetype");
       font-weight: 300 700;
       font-display: swap;
     }
     @font-face {
       font-family: "Neue Hash Pixel";
-      src: url("/fonts/NeueHash-Pixel[ELSH].ttf?v=26") format("truetype");
+      src: url("/fonts/NeueHash-Pixel[ELSH].ttf?v=29") format("truetype");
       font-weight: 400;
       font-display: swap;
     }
@@ -1311,14 +1311,18 @@
       const rects = r.getClientRects();
       const x = r.collapsed || !rects.length ? box.left + parseFloat(cs.paddingLeft) : rects[rects.length - 1].right;
       const base = hero.offsetTop + parseFloat(cs.paddingTop) + (lh - fs * 1.2) / 2 + fs * 0.94;
-      const w = Math.max(2, Math.round(fs * 0.04));
+      const dpr = window.devicePixelRatio || 1;
+      const snap = n => Math.round(n * dpr) / dpr;
+      const w = Math.max(dpr >= 2 ? 1 : 2, snap(fs * 0.025));
       // the insertion x sits half a (negative) letter-spacing left of the gap between glyphs
-      const left = Math.round(x - (parseFloat(cs.letterSpacing) || 0) / 2 - w / 2);
+      const left = snap(x - (parseFloat(cs.letterSpacing) || 0) / 2 - w / 2);
       caret.style.display = x < box.left - 1 || x > box.right + 1 ? "none" : "";
-      caret.style.left = Math.round(left - stage.left) + "px";
-      caret.style.top = (base - fs * 0.72) + "px";
+      caret.style.left = snap(left - stage.left) + "px";
+      // Serif slabs of neighbouring letters meet at baseline and cap height: keep the bar between them
+      const inset = typeof state !== "undefined" && state.voice === "Serif" ? fs * 0.12 : 0;
+      caret.style.top = (base - fs * 0.72 + inset) + "px";
       caret.style.width = w + "px";
-      caret.style.height = (fs * 0.72) + "px";
+      caret.style.height = (fs * 0.72 - inset * 2) + "px";
       caret.style.animation = "none";
       void caret.offsetWidth;
       caret.style.animation = "";
@@ -1397,10 +1401,11 @@
     });
 
     // Outline view: merged contour, control points and curvature comb per glyph
-    const xray = { data: null, wght: "400" };
+    const xray = { data: null, sets: {}, wght: "400" };
     function drawXray() {
       const svg = document.getElementById("xraySvg");
-      const g = xray.data && xray.data.glyphs[state.glyph];
+      const set = xray.sets[state.voice] || xray.data;
+      const g = set && set.glyphs[state.glyph];
       const text = document.getElementById("inspectorGlyph");
       svg.toggleAttribute("hidden", !g); document.getElementById("xrayControls").hidden = !g; text.hidden = !!g;
       if (!g) return;
@@ -1441,11 +1446,21 @@
         }
         d += "Z";
       }
+      // proportional glyphs have their own widths: centre the view on the outline
+      let lo = Infinity, hi = -Infinity;
+      for (const c of g[xray.wght]) { let i = 2; lo = Math.min(lo, c[0]); hi = Math.max(hi, c[0]);
+        while (i < c.length) { const n = c[i++]; for (let j = 0; j < n; j++, i += 2) { lo = Math.min(lo, c[i]); hi = Math.max(hi, c[i]); } } }
+      const prop = state.voice !== "Mono" && xray.sets[state.voice];
+      const vw = prop ? Math.max(660, Math.round(hi - lo + 160)) : 660;
+      const vx = prop ? Math.round((lo + hi) / 2 - vw / 2) : -50;
+      svg.setAttribute("viewBox", `${vx} -800 ${vw} 1070`);
       const guides = [["cap", 720], ["x", 528], ["base", 0], ["desc", -210]].map(([t, y]) =>
-        `<line class="guide" x1="-50" x2="610" y1="${-y}" y2="${-y}"/><text class="guide-tag" x="-46" y="${-y - 8}">${t}</text>`).join("");
+        `<line class="guide" x1="${vx}" x2="${vx + vw}" y1="${-y}" y2="${-y}"/><text class="guide-tag" x="${vx + 4}" y="${-y - 8}">${t}</text>`).join("");
       svg.innerHTML = `${guides}<path class="comb" fill="none" d="${comb}"/><path class="shape" d="${d}"/><g class="pts"><path class="handle" fill="none" d="${handles}"/>${pts}</g>`;
     }
-    fetch("/fonts/xray.json?v=26").then(r => r.json()).then(data => {
+    ["Sans", "Serif"].forEach(v => fetch(`/fonts/xray-${v.toLowerCase()}.json?v=29`).then(r => r.json())
+      .then(d => { xray.sets[v] = d; if (state.voice === v) drawXray(); }).catch(() => {}));
+    fetch("/fonts/xray.json?v=29").then(r => r.json()).then(data => {
       xray.data = data;
       const wEl = document.getElementById("xrayWeights");
       data.weights.forEach(w => {
@@ -1643,6 +1658,7 @@
       el.addEventListener("click", () => {
         state.voice = el.dataset.voice;
         applyVoice();
+        drawXray();
       });
     });
     document.getElementById("heroSlider").addEventListener("input", e => {
